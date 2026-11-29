@@ -47,7 +47,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}@media(m
 <div><label for="level">ระดับความยาก</label><select id="level"><option value="all">คละระดับ</option><option value="easy">ง่าย</option><option value="medium">ปานกลาง</option><option value="hard">ยาก</option></select></div>
 <div><label for="count">จำนวนข้อ</label><select id="count"><option value="5">5 ข้อ</option><option value="10">10 ข้อ</option><option value="15">15 ข้อ</option></select></div>
 </div>
-<button class="action" id="startQuiz">เริ่มทำแบบทดสอบ</button><div id="quizArea"></div>
+<div class="result" id="quizAvailability" aria-live="polite">กำลังตรวจสอบจำนวนข้อสอบ...</div><button class="action" id="startQuiz">เริ่มทำแบบทดสอบ</button><div id="quizArea"></div>
 </section>
 
 <section class="panel" id="score"><h2>คำนวณคะแนน</h2><div class="grid2"><div><label for="got">คะแนนที่ได้</label><input id="got" type="number" min="0" placeholder="เช่น 42"></div><div><label for="total">คะแนนเต็ม</label><input id="total" type="number" min="1" placeholder="เช่น 50"></div></div><button class="action" id="calcScore">คำนวณ</button><div class="result" id="scoreResult">ผลลัพธ์จะแสดงที่นี่</div></section>
@@ -135,7 +135,7 @@ function startQuiz(){
  let pool=quizData.filter(q=>chosen.includes(q[0])&&(level==="all"||q[1]===level));
  if(!pool.length){$("quizArea").innerHTML='<div class="result">ไม่พบข้อสอบในตัวเลือกนี้ กรุณาเลือกวิชาอื่นหรือเลือกระดับคละระดับ</div>';return;}
  pool.sort(()=>Math.random()-.5);currentQuiz=pool.slice(0,wanted);
- const note=currentQuiz.length<wanted?`<p class="feedback">มีข้อสอบในหมวดนี้ ${currentQuiz.length} ข้อ จึงแสดงเท่าที่มี</p>`:"";
+ const note=currentQuiz.length<wanted?`<div class="result"><strong>แจ้งให้ทราบ:</strong> คุณเลือก ${wanted} ข้อ แต่ตัวเลือกนี้มีข้อสอบจริง ${currentQuiz.length} ข้อ ระบบจึงเริ่มแบบทดสอบด้วย ${currentQuiz.length} ข้อครับ</div>`:`<p class="feedback">มีข้อสอบ ${currentQuiz.length} ข้อ ตามจำนวนที่เลือก</p>`;
  $("quizArea").innerHTML=`<hr><h3>แบบทดสอบ (${currentQuiz.length} ข้อ)</h3>${note}<form id="quizForm">${currentQuiz.map((q,i)=>`<div class="question" id="q${i}"><p>${i+1}. [${q[0]}] ${q[2]}</p>${q[3].map((o,j)=>`<label class="option"><input type="radio" name="answer${i}" value="${j}"> ${String.fromCharCode(65+j)}. ${o}</label>`).join("")}<div class="feedback" id="fb${i}"></div></div>`).join("")}<button class="action" type="submit">ส่งคำตอบและตรวจคะแนน</button></form><div id="quizResult"></div>`;
  $("quizForm").addEventListener("submit",gradeQuiz);
 }
@@ -149,7 +149,28 @@ function gradeQuiz(e){
  $("quizResult").innerHTML=`<div class="result"><strong>คะแนน ${score} / ${currentQuiz.length} (${Math.round(score/currentQuiz.length*100)}%)</strong><br>${score===currentQuiz.length?"ยอดเยี่ยม! ตอบถูกทุกข้อ":score>=currentQuiz.length/2?"ทำได้ดี ลองทบทวนข้อที่ผิดอีกครั้ง":"ไม่เป็นไร ลองอ่านเฉลยแล้วฝึกใหม่อีกครั้ง"}<br><button class="action" type="button" id="retryQuiz">ทำชุดใหม่</button></div>`;
  $("retryQuiz").addEventListener("click",startQuiz);
 }
+function getAvailableQuestions(){
+ const chosen=allBox.checked?subjects:[...document.querySelectorAll(".subjectCheck:checked")].map(x=>x.value);
+ const level=$("level").value;
+ return quizData.filter(q=>chosen.includes(q[0])&&(level==="all"||q[1]===level));
+}
+function updateQuizAvailability(){
+ const chosen=allBox.checked?subjects:[...document.querySelectorAll(".subjectCheck:checked")].map(x=>x.value);
+ const available=getAvailableQuestions().length;
+ const wanted=Number($("count").value);
+ const subjectText=allBox.checked?"ทุกวิชา":(chosen.length?chosen.join("、"):"ยังไม่ได้เลือกวิชา");
+ let message=`${subjectText} • มีข้อสอบที่ตรงกับระดับความยากนี้ ${available} ข้อ`;
+ if(!available) message+=" — กรุณาเลือกวิชาหรือระดับความยากใหม่";
+ else if(available<wanted) message+=` — เลือก ${wanted} ข้อ แต่มีจริง ${available} ข้อ ระบบจะเริ่มด้วย ${available} ข้อ`;
+ else message+=` — สามารถทำได้ ${wanted} ข้อตามที่เลือก`;
+ $("quizAvailability").textContent=message;
+}
+document.querySelectorAll(".subjectCheck").forEach(x=>x.addEventListener("change",updateQuizAvailability));
+allBox.addEventListener("change",updateQuizAvailability);
+$("level").addEventListener("change",updateQuizAvailability);
+$("count").addEventListener("change",updateQuizAvailability);
 $("startQuiz").addEventListener("click",startQuiz);
+updateQuizAvailability();
 
 $("calcScore").addEventListener("click",()=>{const a=Number($("got").value),b=Number($("total").value);$("scoreResult").textContent=($("got").value===""||$("total").value===""||b<=0||a<0||a>b)?"กรุณากรอกคะแนนให้ถูกต้อง (คะแนนที่ได้ต้องไม่เกินคะแนนเต็ม)":`ได้ ${a} จาก ${b} คะแนน คิดเป็น ${(a/b*100).toFixed(2)}%`;});
 $("wordText").addEventListener("input",()=>{const t=$("wordText").value.trim();const words=t?t.split(/\s+/u).length:0;$("wordResult").textContent=`ตัวอักษร ${$("wordText").value.length} | คำ/ส่วนที่คั่นด้วยช่องว่าง ${words}`;});
