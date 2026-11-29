@@ -1,260 +1,168 @@
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#5146e5">
-<title>LearnSpace TH | พื้นที่ช่วยเรียนรู้</title>
+<meta name="theme-color" content="#6554c0">
+<title>LearnSpace TH – พื้นที่ช่วยเรียนรู้</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,"Noto Sans Thai",sans-serif;background:#f5f6ff;color:#20223a}
-header{background:linear-gradient(135deg,#5146e5,#8275ff);color:white;padding:30px 18px 38px}
-nav{max-width:1000px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.logo{font-size:21px;font-weight:bold}
-.hero{max-width:1000px;margin:30px auto 0}
-.hero h1{font-size:32px;margin:0 0 10px}
-.hero p{margin:0;color:#eeedff;line-height:1.7}
-main{max-width:1000px;margin:25px auto;padding:0 15px}
-.search{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;font-size:16px;margin-bottom:20px}
-.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-.card{background:white;padding:19px;border-radius:16px;box-shadow:0 3px 14px #24245a0c}
-.card h3{margin:8px 0}
-.card p{color:#73758a;font-size:14px;line-height:1.6}
-.card button,.action{background:#5146e5;color:white;border:0;border-radius:10px;padding:11px 15px;font-size:15px;cursor:pointer}
-.card button{width:100%;margin-top:8px}
-button:hover{opacity:.88}
-.panel{display:none;background:white;padding:20px;border-radius:16px;margin-top:20px;box-shadow:0 3px 14px #24245a0c}
-.panel.active{display:block}
-.panel h2{margin-top:0}
-input,textarea,select{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #d9daea;border-radius:9px;font-size:15px}
-textarea{min-height:110px;resize:vertical}
-.result{background:#f0efff;padding:13px;border-radius:10px;margin-top:12px;white-space:pre-wrap;line-height:1.7}
-.option{display:block;padding:10px;border:1px solid #ddd;border-radius:9px;margin:8px 0;cursor:pointer}
-footer{text-align:center;padding:30px 15px;color:#85869a;font-size:13px}
-.back{background:#eeeef8;color:#333;margin-bottom:15px}
-.small{font-size:13px;color:#777}
+:root{--primary:#6554c0;--dark:#30266b;--bg:#f5f4fc;--card:#fff;--text:#25243a;--muted:#706e83;--line:#e8e5f2;--good:#16834a;--bad:#c33d50}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
+header{background:linear-gradient(135deg,#5141a6,#8875e8);color:white;padding:30px 16px;text-align:center}
+header h1{margin:0;font-size:clamp(27px,5vw,38px)}header p{margin:7px 0 0;opacity:.94}
+main{max-width:1050px;margin:22px auto;padding:0 14px 45px}
+.intro{background:#fff;border:1px solid var(--line);padding:16px 18px;border-radius:16px;margin-bottom:18px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.tool{border:1px solid var(--line);background:white;border-radius:15px;padding:16px;text-align:left;cursor:pointer;color:var(--text);font:inherit;transition:.15s}
+.tool:hover,.tool.active{border-color:var(--primary);box-shadow:0 4px 16px #5141a61a;transform:translateY(-1px)}
+.tool strong{display:block;font-size:17px}.tool small{color:var(--muted)}
+.panel{display:none;background:white;border:1px solid var(--line);border-radius:17px;padding:20px;margin-top:18px}.panel.active{display:block}
+h2{margin:0 0 12px;color:var(--dark)}h3{margin:12px 0 7px}
+label{display:block;font-weight:600;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #d8d4e7;border-radius:10px;font:inherit;background:#fff;color:var(--text)}
+textarea{min-height:105px;resize:vertical}
+button.action{background:var(--primary);color:white;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:650;cursor:pointer;margin:10px 6px 0 0}
+button.secondary{background:#eeeafa;color:var(--dark)}button:disabled{opacity:.5;cursor:not-allowed}
+.result{margin-top:12px;padding:12px;border-radius:10px;background:#f2efff;white-space:pre-wrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:10px 0}
+.subject{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-weight:500;margin:0}
+.subject input{width:auto}
+.question{border:1px solid var(--line);border-radius:13px;padding:14px;margin:12px 0}
+.question p{font-weight:650;margin:0 0 8px}
+.option{display:flex;align-items:flex-start;gap:8px;padding:7px 8px;border-radius:8px;font-weight:400;margin:4px 0}
+.option input{width:auto;margin-top:5px}.correct{background:#e8f7ee}.wrong{background:#fff0f1}
+.feedback{font-size:14px;color:var(--muted);margin:6px 0 0}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
+@media(max-width:600px){.panel{padding:15px}header{padding:24px 12px}}
 </style>
 </head>
 <body>
-
-<header>
-<nav>
-<div class="logo">📚 LearnSpace TH</div>
-<div>พื้นที่ช่วยเรียนรู้</div>
-</nav>
-<div class="hero">
-<h1>เรียนรู้ได้ทุกวัน ✨</h1>
-<p>เครื่องมือช่วยเรียนรู้ ใช้งานง่าย ฟรี และพร้อมให้คุณฝึกฝนได้ทุกที่</p>
-</div>
-</header>
-
+<header><h1>LearnSpace TH</h1><p>พื้นที่ช่วยเรียนรู้ • เครื่องมือการเรียนฟรี</p></header>
 <main>
-<input class="search" id="search" placeholder="🔎 ค้นหาเครื่องมือที่ต้องการ..." oninput="searchTools()">
-
-<div class="tools" id="tools">
-<div class="card" data-name="คำนวณคะแนน">
-<div>📝</div><h3>คำนวณคะแนน</h3>
-<p>คำนวณคะแนนและเปอร์เซ็นต์ที่ได้</p>
-<button onclick="show('score')">เปิดเครื่องมือ</button>
-</div>
-<div class="card" data-name="นับคำ">
-<div>🔤</div><h3>นับคำและตัวอักษร</h3>
-<p>นับจำนวนคำ ตัวอักษร และบรรทัด</p>
-<button onclick="show('words')">เปิดเครื่องมือ</button>
-</div>
-<div class="card" data-name="แบบทดสอบ">
-<div>💡</div><h3>แบบทดสอบความรู้</h3>
-<p>ทดสอบความรู้ทั่วไปพร้อมตรวจคะแนน</p>
-<button onclick="show('quiz')">เปิดเครื่องมือ</button>
-</div>
-<div class="card" data-name="เครื่องคิดเลข">
-<div>🧮</div><h3>เครื่องคิดเลข</h3>
-<p>คำนวณเลขพื้นฐาน</p>
-<button onclick="show('calc')">เปิดเครื่องมือ</button>
-</div>
-<div class="card" data-name="สูตรคูณ">
-<div>✖️</div><h3>ตารางสูตรคูณ</h3>
-<p>ดูสูตรคูณแม่ 1 ถึง 25</p>
-<button onclick="show('table')">เปิดเครื่องมือ</button>
-</div>
-<div class="card" data-name="วางแผนอ่านหนังสือ">
-<div>📅</div><h3>วางแผนอ่านหนังสือ</h3>
-<p>บันทึกสิ่งที่ต้องอ่านและติดตามงาน</p>
-<button onclick="show('plan')">เปิดเครื่องมือ</button>
-</div>
-<div class="card" data-name="เกมคณิตศาสตร์">
-<div>🎮</div><h3>เกมคณิตศาสตร์</h3>
-<p>ฝึกคิดเลขผ่านเกมสั้น ๆ</p>
-<button onclick="show('game')">เปิดเครื่องมือ</button>
-</div>
-<div class="card" data-name="สรุปข้อความ">
-<div>📖</div><h3>สรุปข้อความ</h3>
-<p>ช่วยย่อข้อความโดยเลือกประโยคสำคัญช่วงต้น</p>
-<button onclick="show('summary')">เปิดเครื่องมือ</button>
-</div>
-<div class="card" data-name="คลังความรู้">
-<div>💭</div><h3>คลังความรู้ส่วนตัว</h3>
-<p>จดบันทึกความรู้ที่อยากเก็บไว้</p>
-<button onclick="show('notes')">เปิดเครื่องมือ</button>
-</div>
+<div class="intro"><strong>ยินดีต้อนรับสู่ LearnSpace TH</strong><br>เว็บไซต์เครื่องมือช่วยเรียนรู้ ใช้งานได้ฟรี ไม่ต้องสมัครสมาชิก ข้อมูลที่บันทึกในเครื่องมือบางส่วนจะเก็บไว้ในอุปกรณ์นี้เท่านั้น</div>
+<h2>เลือกเครื่องมือที่ต้องการ</h2>
+<div class="tools">
+<button class="tool active" data-panel="quiz"><strong>📝 แบบทดสอบ 12 วิชา</strong><small>เลือกวิชา ระดับ และจำนวนข้อ</small></button>
+<button class="tool" data-panel="score"><strong>📊 คำนวณคะแนน</strong><small>คำนวณคะแนนและเปอร์เซ็นต์</small></button>
+<button class="tool" data-panel="words"><strong>🔤 นับคำและตัวอักษร</strong><small>ตรวจจำนวนคำและตัวอักษร</small></button>
+<button class="tool" data-panel="calculator"><strong>🧮 เครื่องคิดเลข</strong><small>คำนวณตัวเลขพื้นฐาน</small></button>
+<button class="tool" data-panel="table"><strong>✖️ ตารางสูตรคูณ</strong><small>ฝึกท่องสูตรคูณ</small></button>
+<button class="tool" data-panel="planner"><strong>📅 วางแผนอ่านหนังสือ</strong><small>บันทึกสิ่งที่ต้องอ่าน</small></button>
+<button class="tool" data-panel="mathgame"><strong>🎮 เกมคณิตศาสตร์</strong><small>ฝึกคิดเลขอย่างสนุก</small></button>
+<button class="tool" data-panel="summary"><strong>📖 ช่วยย่อข้อความ</strong><small>เลือกข้อความสำคัญช่วงต้น</small></button>
+<button class="tool" data-panel="notes"><strong>📚 คลังความรู้ส่วนตัว</strong><small>จดและเก็บโน้ตไว้ในอุปกรณ์</small></button>
 </div>
 
-<!-- คะแนน -->
-<section class="panel" id="score">
-<button class="back" onclick="home()">← กลับหน้าหลัก</button>
-<h2>📝 คำนวณคะแนน</h2>
-<label>คะแนนที่ได้</label><input type="number" id="got" min="0" placeholder="เช่น 85">
-<label>คะแนนเต็ม</label><input type="number" id="total" min="1" placeholder="เช่น 100">
-<button class="action" onclick="scoreCalc()">คำนวณคะแนน</button>
-<div class="result" id="scoreResult">ผลลัพธ์จะแสดงที่นี่</div>
-</section>
-
-<!-- นับคำ -->
-<section class="panel" id="words">
-<button class="back" onclick="home()">← กลับหน้าหลัก</button>
-<h2>🔤 นับคำและตัวอักษร</h2>
-<textarea id="wordText" placeholder="พิมพ์หรือวางข้อความที่นี่..." oninput="countWords()"></textarea>
-<div class="result" id="wordResult">ตัวอักษร: 0 | คำ: 0 | บรรทัด: 0</div>
-</section>
-
-<!-- แบบทดสอบ -->
-<section class="panel" id="quiz">
-<button class="back" onclick="home()">← กลับหน้าหลัก</button>
-<h2>💡 แบบทดสอบความรู้</h2>
+<section class="panel active" id="quiz">
+<h2>แบบทดสอบ 12 วิชา</h2>
+<p>เลือกวิชาที่ต้องการได้มากกว่าหนึ่งวิชา หรือเลือก “ทุกวิชา” เพื่อสุ่มข้อสอบจากทั้ง 12 วิชา</p>
+<div class="subjects" id="subjectList"></div>
+<div class="grid2">
+<div><label for="level">ระดับความยาก</label><select id="level"><option value="all">คละระดับ</option><option value="easy">ง่าย</option><option value="medium">ปานกลาง</option><option value="hard">ยาก</option></select></div>
+<div><label for="count">จำนวนข้อที่ต้องการ</label><select id="count"><option value="5">5 ข้อ</option><option value="10">10 ข้อ</option><option value="15">15 ข้อ</option></select></div>
+</div>
+<button class="action" id="startQuiz">เริ่มทำแบบทดสอบ</button>
 <div id="quizArea"></div>
-<button class="action" onclick="checkQuiz()">ตรวจคำตอบ</button>
-<div class="result" id="quizResult"></div>
 </section>
 
-<!-- เครื่องคิดเลข -->
-<section class="panel" id="calc">
-<button class="back" onclick="home()">← กลับหน้าหลัก</button>
-<h2>🧮 เครื่องคิดเลข</h2>
-<input type="number" id="num1" placeholder="ตัวเลขที่ 1">
-<select id="operator">
-<option value="+">บวก (+)</option>
-<option value="-">ลบ (-)</option>
-<option value="*">คูณ (×)</option>
-<option value="/">หาร (÷)</option>
-<option value="%">เปอร์เซ็นต์ของ</option>
-</select>
-<input type="number" id="num2" placeholder="ตัวเลขที่ 2">
-<button class="action" onclick="calculate()">คำนวณ</button>
-<div class="result" id="calcResult">ผลลัพธ์จะแสดงที่นี่</div>
-</section>
+<section class="panel" id="score"><h2>คำนวณคะแนน</h2><div class="grid2"><div><label>คะแนนที่ได้</label><input id="got" type="number" min="0" placeholder="เช่น 42"></div><div><label>คะแนนเต็ม</label><input id="total" type="number" min="1" placeholder="เช่น 50"></div></div><button class="action" onclick="calcScore()">คำนวณ</button><div class="result" id="scoreResult">ผลลัพธ์จะแสดงที่นี่</div></section>
 
-<!-- สูตรคูณ -->
-<section class="panel" id="table">
-<button class="back" onclick="home()">← กลับหน้าหลัก</button>
-<h2>✖️ ตารางสูตรคูณ</h2>
-<label>เลือกแม่สูตรคูณ</label>
-<input type="number" id="tableNum" min="1" max="25" value="2">
-<button class="action" onclick="multiplication()">แสดงสูตรคูณ</button>
-<div class="result" id="tableResult"></div>
-</section>
+<section class="panel" id="words"><h2>นับคำและตัวอักษร</h2><label>พิมพ์หรือวางข้อความ</label><textarea id="wordText" oninput="countWords()" placeholder="ใส่ข้อความที่ต้องการนับ"></textarea><div class="result" id="wordResult">ตัวอักษร 0 | คำ 0</div></section>
 
-<!-- วางแผน -->
-<section class="panel" id="plan">
-<button class="back" onclick="home()">← กลับหน้าหลัก</button>
-<h2>📅 วางแผนอ่านหนังสือ</h2>
-<input id="task" placeholder="สิ่งที่ต้องอ่านหรือทำ">
-<button class="action" onclick="addTask()">เพิ่มรายการ</button>
-<div class="result" id="taskList"></div>
-<p class="small">รายการจะถูกเก็บไว้ในเบราว์เซอร์ของอุปกรณ์นี้</p>
-</section>
+<section class="panel" id="calculator"><h2>เครื่องคิดเลข</h2><label>ใส่โจทย์คำนวณ เช่น (25+5)*2</label><input id="calcInput" placeholder="เช่น 125/5+7"><button class="action" onclick="calculate()">คำนวณ</button><div class="result" id="calcResult">ผลลัพธ์จะแสดงที่นี่</div></section>
 
-<!-- เกม -->
-<section class="panel" id="game">
-<button class="back" onclick="home()">← กลับหน้าหลัก</button>
-<h2>🎮 เกมคณิตศาสตร์</h2>
-<p>ตอบโจทย์ให้ถูกต้องเพื่อสะสมคะแนน</p>
-<div class="result" id="gameQuestion">กดเริ่มเกมเพื่อเล่น</div>
-<input type="number" id="gameAnswer" placeholder="คำตอบ">
-<button class="action" onclick="startGame()">เริ่มโจทย์ใหม่</button>
-<button class="action" onclick="answerGame()">ส่งคำตอบ</button>
-<div class="result" id="gameResult">คะแนน: 0</div>
-</section>
+<section class="panel" id="table"><h2>ตารางสูตรคูณ</h2><label>เลือกแม่สูตรคูณ</label><input id="tableNum" type="number" min="1" max="99" value="2"><button class="action" onclick="showTable()">แสดงสูตรคูณ</button><div class="result" id="tableResult"></div></section>
 
-<!-- สรุปข้อความ -->
-<section class="panel" id="summary">
-<button class="back" onclick="home()">← กลับหน้าหลัก</button>
-<h2>📖 สรุปข้อความ</h2>
-<textarea id="summaryInput" placeholder="วางข้อความที่ต้องการสรุป..."></textarea>
-<label>จำนวนประโยคที่ต้องการเก็บไว้</label>
-<select id="sentenceCount">
-<option value="1">1 ประโยค</option>
-<option value="2" selected>2 ประโยค</option>
-<option value="3">3 ประโยค</option>
-<option value="5">5 ประโยค</option>
-</select>
-<button class="action" onclick="summarize()">สรุปข้อความ</button>
-<div class="result" id="summaryResult"></div>
-<p class="small">เครื่องมือนี้เลือกประโยคช่วงต้นของข้อความ ไม่ใช่ AI ที่วิเคราะห์ความหมาย</p>
-</section>
+<section class="panel" id="planner"><h2>วางแผนอ่านหนังสือ</h2><label>สิ่งที่ต้องอ่านหรือทำ</label><input id="planInput" placeholder="เช่น อ่านวิทยาศาสตร์บทที่ 2"><button class="action" onclick="addPlan()">เพิ่มรายการ</button><div id="planList"></div></section>
 
-<!-- คลังความรู้ -->
-<section class="panel" id="notes">
-<button class="back" onclick="home()">← กลับหน้าหลัก</button>
-<h2>💭 คลังความรู้ส่วนตัว</h2>
-<input id="noteTitle" placeholder="หัวข้อ">
-<textarea id="noteBody" placeholder="เขียนความรู้ที่ต้องการบันทึก..."></textarea>
-<button class="action" onclick="saveNote()">บันทึกความรู้</button>
-<div class="result" id="noteList"></div>
-</section>
+<section class="panel" id="mathgame"><h2>เกมคณิตศาสตร์</h2><p id="gameQuestion">กดเริ่มเกมเพื่อรับโจทย์</p><input id="gameAnswer" type="number" placeholder="คำตอบ"><button class="action" onclick="checkGame()">ตรวจคำตอบ</button><button class="action secondary" onclick="newGame()">โจทย์ใหม่</button><div class="result" id="gameResult"></div></section>
+
+<section class="panel" id="summary"><h2>ช่วยย่อข้อความ</h2><p>เครื่องมือนี้จะดึงประโยคช่วงต้นของข้อความมาเป็นฉบับย่อ ไม่ใช่การสรุปด้วย AI</p><label>ข้อความต้นฉบับ</label><textarea id="longText" placeholder="วางข้อความที่ต้องการย่อ"></textarea><label>จำนวนประโยคที่ต้องการเก็บ</label><select id="sentenceCount"><option value="1">1 ประโยค</option><option value="2" selected>2 ประโยค</option><option value="3">3 ประโยค</option></select><button class="action" onclick="summarize()">ย่อข้อความ</button><div class="result" id="summaryResult"></div></section>
+
+<section class="panel" id="notes"><h2>คลังความรู้ส่วนตัว</h2><label>หัวข้อ</label><input id="noteTitle" placeholder="ชื่อหัวข้อ"><label>เนื้อหา</label><textarea id="noteBody" placeholder="เขียนบันทึกความรู้ของคุณ"></textarea><button class="action" onclick="saveNote()">บันทึกโน้ต</button><div id="noteList"></div></section>
 </main>
-
-<footer>
-LearnSpace TH · พื้นที่เล็ก ๆ สำหรับการเรียนรู้<br>
-ใช้งานฟรี ไม่มีระบบสมัครสมาชิก
-</footer>
+<footer>LearnSpace TH • สร้างขึ้นเพื่อเป็นเครื่องมือช่วยเรียนรู้</footer>
 
 <script>
-function show(id){
-document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-document.getElementById('tools').style.display='none';
-document.getElementById(id).classList.add('active');
-window.scrollTo({top:0,behavior:'smooth'});
-if(id==='plan') renderTasks();
-if(id==='notes') renderNotes();
-if(id==='quiz') renderQuiz();
+const subjects=["คณิตศาสตร์","วิทยาศาสตร์","ภาษาไทย","ภาษาอังกฤษ","สังคมศึกษา","ประวัติศาสตร์","สุขศึกษา","คอมพิวเตอร์","ภูมิศาสตร์","ศิลปะ","ดนตรี","การงานอาชีพ"];
+const quizData=[
+["คณิตศาสตร์","easy","8 × 7 มีค่าเท่าใด?",["54","56","58","64"],1,"8 คูณ 7 เท่ากับ 56."],
+["คณิตศาสตร์","easy","เศษส่วน 1/2 มีค่าเท่ากับทศนิยมใด?",["0.2","0.25","0.5","1.5"],2,"1 หาร 2 เท่ากับ 0.5."],
+["คณิตศาสตร์","medium","พื้นที่สี่เหลี่ยมผืนผ้ากว้าง 5 ซม. ยาว 8 ซม. เท่ากับเท่าใด?",["13 ตร.ซม.","26 ตร.ซม.","40 ตร.ซม.","80 ตร.ซม."],2,"พื้นที่เท่ากับกว้างคูณยาว คือ 5 × 8 = 40."],
+["คณิตศาสตร์","hard","ถ้า 3x + 5 = 20 แล้ว x เท่ากับเท่าใด?",["3","5","7","8"],1,"ลบ 5 ทั้งสองข้างได้ 3x = 15 ดังนั้น x = 5."],
+["วิทยาศาสตร์","easy","พืชสร้างอาหารด้วยกระบวนการใด?",["การหายใจ","การสังเคราะห์ด้วยแสง","การระเหย","การย่อยอาหาร"],1,"พืชใช้พลังงานแสงในการสังเคราะห์ด้วยแสง."],
+["วิทยาศาสตร์","easy","น้ำบริสุทธิ์เดือดที่อุณหภูมิประมาณเท่าใดที่ระดับน้ำทะเล?",["0°C","50°C","100°C","150°C"],2,"น้ำบริสุทธิ์เดือดประมาณ 100°C ที่ความดันบรรยากาศ 1 atm."],
+["วิทยาศาสตร์","medium","อวัยวะใดทำหน้าที่สูบฉีดเลือด?",["ปอด","หัวใจ","ตับ","ไต"],1,"หัวใจทำหน้าที่สูบฉีดเลือดไปทั่วร่างกาย."],
+["วิทยาศาสตร์","hard","หน่วยพื้นฐาน SI ของกระแสไฟฟ้าคือข้อใด?",["โวลต์","วัตต์","แอมแปร์","โอห์ม"],2,"แอมแปร์เป็นหน่วย SI ของกระแสไฟฟ้า."],
+["ภาษาไทย","easy","คำใดเป็นคำนาม?",["วิ่ง","สวย","โรงเรียน","อย่างรวดเร็ว"],2,"โรงเรียนเป็นคำที่ใช้เรียกสถานที่ จึงเป็นคำนาม."],
+["ภาษาไทย","easy","คำตรงข้ามของคำว่า “ขยัน” คือข้อใด?",["อดทน","เกียจคร้าน","ตั้งใจ","พยายาม"],1,"เกียจคร้านมีความหมายตรงข้ามกับขยัน."],
+["ภาษาไทย","medium","ประโยคใดเป็นประโยคคำถาม?",["วันนี้อากาศดี","คุณจะไปไหน","ฉันอ่านหนังสือ","กรุณาปิดประตู"],1,"ประโยค “คุณจะไปไหน” ใช้ถามข้อมูล."],
+["ภาษาไทย","hard","ข้อใดเป็นคำซ้อน?",["บ้านเรือน","รถไฟ","น้ำปลา","ลูกเสือ"],0,"บ้านเรือนเป็นคำซ้อนที่นำคำความหมายใกล้เคียงกันมาคู่กัน."],
+["ภาษาอังกฤษ","easy","คำว่า “Apple” แปลว่าอะไร?",["ส้ม","กล้วย","แอปเปิล","องุ่น"],2,"Apple หมายถึง แอปเปิล."],
+["ภาษาอังกฤษ","easy","ข้อใดเป็นคำทักทายภาษาอังกฤษ?",["Good morning","Good night","Thank you","Sorry"],0,"Good morning ใช้ทักทายในตอนเช้า."],
+["ภาษาอังกฤษ","medium","ประโยค “She ___ a student.” ควรเติมคำใด?",["am","are","is","be"],2,"ประธาน She ใช้กริยา is ใน Present Simple."],
+["ภาษาอังกฤษ","hard","คำว่า “beautiful” มีความหมายตรงกับข้อใด?",["รวดเร็ว","สวยงาม","อันตราย","เงียบสงบ"],1,"Beautiful หมายถึง สวยงาม."],
+["สังคมศึกษา","easy","ประเทศไทยปกครองด้วยระบอบใด?",["สมบูรณาญาสิทธิราชย์","ประชาธิปไตยอันมีพระมหากษัตริย์ทรงเป็นประมุข","เผด็จการทหาร","สาธารณรัฐ"],1,"ประเทศไทยมีระบอบประชาธิปไตยอันมีพระมหากษัตริย์ทรงเป็นประมุข."],
+["สังคมศึกษา","easy","วันสำคัญทางพระพุทธศาสนาที่ระลึกถึงการประสูติ ตรัสรู้ และปรินิพพาน คือวันใด?",["มาฆบูชา","วิสาขบูชา","อาสาฬหบูชา","เข้าพรรษา"],1,"วันวิสาขบูชาเกี่ยวข้องกับเหตุการณ์สำคัญทั้งสามของพระพุทธเจ้า."],
+["สังคมศึกษา","medium","ข้อใดเป็นหน้าที่ของพลเมือง?",["เคารพกฎหมาย","ทำลายทรัพย์สินสาธารณะ","ละเมิดสิทธิผู้อื่น","หลีกเลี่ยงกฎจราจร"],0,"พลเมืองควรเคารพกฎหมายและสิทธิของผู้อื่น."],
+["สังคมศึกษา","hard","หลักการแบ่งแยกอำนาจโดยทั่วไปแบ่งเป็นกี่ฝ่าย?",["2 ฝ่าย","3 ฝ่าย","4 ฝ่าย","5 ฝ่าย"],1,"โดยทั่วไปแบ่งเป็นฝ่ายนิติบัญญัติ บริหาร และตุลาการ."],
+["ประวัติศาสตร์","easy","หลักฐานประเภทใดจัดเป็นหลักฐานลายลักษณ์อักษร?",["เครื่องปั้นดินเผา","จารึก","โครงกระดูก","เครื่องมือหิน"],1,"จารึกมีข้อความที่บันทึกเป็นลายลักษณ์อักษร."],
+["ประวัติศาสตร์","easy","กรุงศรีอยุธยาเป็นราชธานีของไทยเป็นเวลาประมาณกี่ปี?",["117 ปี","217 ปี","417 ปี","617 ปี"],2,"อยุธยาเป็นราชธานีตั้งแต่ พ.ศ. 1893 ถึง 2310 รวมประมาณ 417 ปี."],
+["ประวัติศาสตร์","medium","พ่อขุนรามคำแหงมหาราชเกี่ยวข้องกับอาณาจักรใด?",["ล้านนา","สุโขทัย","อยุธยา","ธนบุรี"],1,"พ่อขุนรามคำแหงเป็นกษัตริย์สำคัญแห่งอาณาจักรสุโขทัย."],
+["ประวัติศาสตร์","hard","หลักฐานใดช่วยศึกษาวิถีชีวิตผู้คนในอดีตจากสิ่งที่ขุดค้นได้?",["หลักฐานโบราณคดี","พยากรณ์อากาศ","ข่าวปัจจุบัน","แผนที่ดาวเทียมปัจจุบัน"],0,"โบราณวัตถุและแหล่งโบราณคดีช่วยให้ศึกษาชีวิตผู้คนในอดีต."],
+["สุขศึกษา","easy","การออกกำลังกายอย่างสม่ำเสมอมีประโยชน์อย่างไร?",["ทำให้ร่างกายแข็งแรง","ทำให้นอนน้อยลงเสมอ","ทำให้ไม่ต้องกินอาหาร","ทำให้ไม่ต้องพักผ่อน"],0,"การออกกำลังกายช่วยเสริมสร้างสุขภาพและความแข็งแรง."],
+["สุขศึกษา","easy","อาหารหลักของไทยแบ่งเป็นกี่หมู่?",["3 หมู่","4 หมู่","5 หมู่","6 หมู่"],2,"อาหารหลักของไทยแบ่งเป็น 5 หมู่."],
+["สุขศึกษา","medium","เมื่อพบแผลถลอกเล็กน้อย ควรทำสิ่งใดก่อน?",["ใช้มือสกปรกจับแผล","ล้างแผลด้วยน้ำสะอาด","ทาสีลงบนแผล","ปิดแผลโดยไม่ทำความสะอาด"],1,"ควรล้างสิ่งสกปรกออกด้วยน้ำสะอาดก่อนดูแลแผล."],
+["สุขศึกษา","hard","การนอนหลับมีบทบาทสำคัญต่อสิ่งใด?",["การฟื้นฟูร่างกายและสมอง","การหยุดทำงานของสมองถาวร","การทดแทนอาหารทุกชนิด","การทำให้ไม่ต้องออกกำลังกาย"],0,"การนอนช่วยให้ร่างกายและสมองฟื้นตัว."],
+["คอมพิวเตอร์","easy","อุปกรณ์ใดใช้พิมพ์ข้อความเข้าสู่คอมพิวเตอร์?",["จอภาพ","แป้นพิมพ์","ลำโพง","เครื่องพิมพ์"],1,"แป้นพิมพ์เป็นอุปกรณ์รับข้อมูลสำหรับพิมพ์ข้อความ."],
+["คอมพิวเตอร์","easy","โปรแกรมเว็บเบราว์เซอร์ใช้ทำอะไร?",["เปิดเว็บไซต์","ซักผ้า","ชาร์จแบตเตอรี่","วาดลงกระดาษ"],0,"เว็บเบราว์เซอร์ใช้เข้าถึงและแสดงหน้าเว็บไซต์."],
+["คอมพิวเตอร์","medium","รหัสผ่านที่ปลอดภัยควรมีลักษณะอย่างไร?",["ใช้ 123456","ใช้วันเกิดอย่างเดียว","ยาวและคาดเดายาก","ใช้ชื่อเล่นอย่างเดียว"],2,"รหัสผ่านที่ยาวและไม่ซ้ำเดาง่ายช่วยเพิ่มความปลอดภัย."],
+["คอมพิวเตอร์","hard","HTML ใช้ทำหน้าที่หลักใดในการสร้างเว็บไซต์?",["กำหนดโครงสร้างเนื้อหา","จ่ายไฟให้คอมพิวเตอร์","ป้องกันไวรัสทั้งหมด","เพิ่มความเร็วอินเทอร์เน็ต"],0,"HTML ใช้กำหนดโครงสร้างและเนื้อหาของหน้าเว็บ."],
+["ภูมิศาสตร์","easy","โลกมีลักษณะใกล้เคียงรูปทรงใด?",["ทรงกระบอก","ทรงกลมแป้นเล็กน้อย","ทรงลูกบาศก์","ทรงกรวย"],1,"โลกมีลักษณะเป็นทรงกลมแป้นเล็กน้อยบริเวณขั้ว."],
+["ภูมิศาสตร์","easy","ทิศที่ดวงอาทิตย์ขึ้นโดยทั่วไปคือทิศใด?",["เหนือ","ใต้","ตะวันออก","ตะวันตก"],2,"ดวงอาทิตย์ขึ้นทางทิศตะวันออกโดยทั่วไป."],
+["ภูมิศาสตร์","medium","เครื่องมือใดใช้แสดงตำแหน่งและลักษณะพื้นที่บนโลก?",["แผนที่","นาฬิกาจับเวลา","เครื่องชั่ง","กล้องจุลทรรศน์"],0,"แผนที่แสดงตำแหน่งและข้อมูลลักษณะพื้นที่."],
+["ภูมิศาสตร์","hard","เส้นศูนย์สูตรแบ่งโลกออกเป็นซีกใด?",["ซีกตะวันออกและตะวันตก","ซีกเหนือและใต้","ซีกบกและน้ำ","ซีกฤดูร้อนและหนาว"],1,"เส้นศูนย์สูตรแบ่งโลกเป็นซีกโลกเหนือและซีกโลกใต้."],
+["ศิลปะ","easy","แม่สีในระบบสีวัตถุแบบดั้งเดิมประกอบด้วยสีใด?",["แดง เหลือง น้ำเงิน","เขียว ม่วง ส้ม","ดำ ขาว เทา","ชมพู ฟ้า น้ำตาล"],0,"แม่สีแบบดั้งเดิมคือสีแดง เหลือง และน้ำเงิน."],
+["ศิลปะ","easy","งานปั้นดินเหนียวจัดเป็นงานศิลปะประเภทใด?",["จิตรกรรม","ประติมากรรม","วรรณกรรม","นาฏศิลป์"],1,"การปั้นเป็นการสร้างรูปทรงสามมิติ จัดเป็นประติมากรรม."],
+["ศิลปะ","medium","ทัศนธาตุใดใช้แสดงขอบเขตหรือแนวทางในงานศิลป์?",["เส้น","กลิ่น","เสียง","รส"],0,"เส้นเป็นองค์ประกอบพื้นฐานที่ใช้กำหนดขอบเขตและทิศทาง."],
+["ศิลปะ","hard","สีคู่ตรงข้ามของสีแดงในวงล้อสีแบบดั้งเดิมคือสีใด?",["ส้ม","ม่วง","เขียว","เหลือง"],2,"สีเขียวอยู่ตรงข้ามกับสีแดงในวงล้อสีแบบดั้งเดิม."],
+["ดนตรี","easy","เครื่องดนตรีชนิดใดจัดเป็นเครื่องสาย?",["กลอง","ขลุ่ย","กีตาร์","ฉิ่ง"],2,"กีตาร์สร้างเสียงจากการสั่นของสาย."],
+["ดนตรี","easy","จังหวะในดนตรีเกี่ยวข้องกับสิ่งใด?",["ความสั้นยาวและการจัดเวลาเสียง","สีของเครื่องดนตรี","กลิ่นของห้อง","ขนาดเวที"],0,"จังหวะเกี่ยวข้องกับการจัดระยะเวลาและรูปแบบของเสียง."],
+["ดนตรี","medium","เครื่องดนตรีไทยชนิดใดเป็นเครื่องตี?",["ระนาดเอก","ซอด้วง","ขลุ่ยเพียงออ","จะเข้"],0,"ระนาดเอกเป็นเครื่องดนตรีประเภทเครื่องตี."],
+["ดนตรี","hard","สัญลักษณ์โน้ตตัวกลมในอัตราจังหวะทั่วไปมีค่ากี่จังหวะเมื่อเทียบกับโน้ตตัวดำ?",["1 เท่า","2 เท่า","4 เท่า","8 เท่า"],2,"โน้ตตัวกลมมีค่าเท่ากับโน้ตตัวดำ 4 ตัวในระบบค่าจังหวะพื้นฐาน."],
+["การงานอาชีพ","easy","ก่อนทำอาหารควรทำสิ่งใด?",["ล้างมือให้สะอาด","ใช้ภาชนะสกปรก","วางอาหารบนพื้น","ไม่ต้องตรวจวัตถุดิบ"],0,"การล้างมือช่วยลดการปนเปื้อนในอาหาร."],
+["การงานอาชีพ","easy","การจัดโต๊ะอ่านหนังสือให้เป็นระเบียบช่วยเรื่องใด?",["ค้นหาของได้ง่ายขึ้น","ทำให้หนังสือหายเร็วขึ้น","ทำให้แสงสว่างลดลง","ทำให้ทำงานช้าลงเสมอ"],0,"พื้นที่เป็นระเบียบช่วยให้หยิบอุปกรณ์และทำงานได้สะดวก."],
+["การงานอาชีพ","medium","ข้อใดเป็นการใช้ไฟฟ้าอย่างประหยัด?",["เปิดไฟทิ้งไว้","ปิดไฟเมื่อไม่ใช้งาน","เปิดเครื่องใช้ทุกชิ้นพร้อมกัน","เปิดแอร์โดยเปิดหน้าต่าง"],1,"การปิดไฟเมื่อไม่ใช้งานช่วยลดการใช้พลังงาน."],
+["การงานอาชีพ","hard","การวางแผนงานก่อนลงมือทำมีประโยชน์สำคัญอย่างไร?",["ช่วยกำหนดขั้นตอนและเวลา","ทำให้งานไม่มีเป้าหมาย","เพิ่มความสับสน","ทำให้ไม่ต้องตรวจงาน"],0,"การวางแผนช่วยจัดลำดับขั้นตอนและบริหารเวลา."]
+];
+const subjectList=document.getElementById("subjectList");
+subjectList.innerHTML='<label class="subject"><input type="checkbox" id="allSubjects" checked> ทุกวิชา (12 วิชา)</label>'+subjects.map((s,i)=>`<label class="subject"><input type="checkbox" class="subjectCheck" value="${s}"> ${s}</label>`).join("");
+const allBox=document.getElementById("allSubjects");
+allBox.addEventListener("change",()=>{document.querySelectorAll(".subjectCheck").forEach(x=>x.checked=false)});
+document.querySelectorAll(".subjectCheck").forEach(x=>x.addEventListener("change",()=>{if(x.checked)allBox.checked=false;if(![...document.querySelectorAll(".subjectCheck")].some(y=>y.checked))allBox.checked=true;}));
+document.querySelectorAll(".tool").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.panel).classList.add("active")}));
+let currentQuiz=[];
+function startQuiz(){
+ const chosen=allBox.checked?subjects:[...document.querySelectorAll(".subjectCheck:checked")].map(x=>x.value);
+ const level=document.getElementById("level").value, wanted=+document.getElementById("count").value;
+ let pool=quizData.filter(q=>chosen.includes(q[0])&&(level==="all"||q[1]===level));
+ if(!pool.length){document.getElementById("quizArea").innerHTML='<p class="result">ยังไม่มีข้อสอบในตัวเลือกนี้ กรุณาเลือกระดับ “คละระดับ” หรือเลือกวิชาอื่น</p>';return}
+ pool.sort(()=>Math.random()-.5);currentQuiz=pool.slice(0,wanted);
+ let note=currentQuiz.length<wanted?`<p class="feedback">มีข้อสอบในหมวดที่เลือก ${currentQuiz.length} ข้อ จึงแสดงเท่าที่มีในคลังข้อสอบ</p>`:"";
+ document.getElementById("quizArea").innerHTML=`<hr><h3>เริ่มทำแบบทดสอบ (${currentQuiz.length} ข้อ)</h3>${note}<form id="quizForm">${currentQuiz.map((q,i)=>`<div class="question" id="q${i}"><p>${i+1}. [${q[0]}] ${q[2]}</p>${q[3].map((o,j)=>`<label class="option"><input type="radio" name="answer${i}" value="${j}"> ${String.fromCharCode(65+j)}. ${o}</label>`).join("")}<div class="feedback" id="fb${i}"></div></div>`).join("")}<button class="action" type="submit">ส่งคำตอบและตรวจคะแนน</button></form><div id="quizResult"></div>`;
+ document.getElementById("quizForm").addEventListener("submit",gradeQuiz);
 }
-function home(){
-document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-document.getElementById('tools').style.display='grid';
-document.getElementById('search').value='';
-searchTools();
-window.scrollTo({top:0,behavior:'smooth'});
+function gradeQuiz(e){
+ e.preventDefault();let score=0;
+ currentQuiz.forEach((q,i)=>{let picked=document.querySelector(`input[name="answer${i}"]:checked`);let val=picked?+picked.value:-1;let box=document.getElementById("q"+i);box.querySelectorAll(".option").forEach((l,j)=>{if(j===q[4])l.classList.add("correct");if(j===val&&val!==q[4])l.classList.add("wrong")});if(val===q[4])score++;document.getElementById("fb"+i).textContent=`เฉลย: ${q[3][q[4]]} — ${q[5]}`});
+ document.querySelectorAll('#quizForm input').forEach(x=>x.disabled=true);
+ document.querySelector('#quizForm button[type="submit"]').disabled=true;
+ document.getElementById("quizResult").innerHTML=`<div class="result"><strong>คะแนนของคุณ ${score} / ${currentQuiz.length} (${Math.round(score/currentQuiz.length*100)}%)</strong><br>${score===currentQuiz.length?"ยอดเยี่ยม! ตอบถูกทุกข้อ":score>=currentQuiz.length/2?"ทำได้ดี ลองทบทวนข้อที่ผิดอีกครั้ง":"ไม่เป็นไร ลองอ่านเฉลยแล้วฝึกใหม่อีกครั้ง"}<br><button class="action" onclick="startQuiz()">ทำแบบทดสอบชุดใหม่</button></div>`;
 }
-function searchTools(){
-let q=document.getElementById('search').value.toLowerCase();
-document.querySelectorAll('.card').forEach(c=>{
-c.style.display=c.dataset.name.toLowerCase().includes(q)?'block':'none';
-});
-}
-function scoreCalc(){
-let g=Number(document.getElementById('got').value);
-let t=Number(document.getElementById('total').value);
-let r=document.getElementById('scoreResult');
-if(!Number.isFinite(g)||!Number.isFinite(t)||t<=0||g<0||g>t){
-r.textContent='กรุณากรอกคะแนนให้ถูกต้อง และคะแนนที่ได้ต้องไม่เกินคะแนนเต็ม';
-return;
-}
-r.textContent='คุณได้ '+(g/t*100).toFixed(2)+'%';
-}
-function countWords(){
-let s=document.getElementById('wordText').value;
-let words=s.trim()?s.trim().split(/\s+/).length:0;
-let lines=s?s.split(/\n/).length:0;
-document.getElementById('wordResult').textContent=
-'ตัวอักษร: '+s.length+' | คำ (แบ่งด้วยช่องว่าง): '+words+' | บรรทัด: '+lines;
-}
-function calculate(){
-let a=Number(document.getElementById('num1').value);
-let b=Number(document.getElementById('num2').value);
-let op=document.getElementById('operator').value;
-if(document.getElementById('num1').value===''||document.getElementById('num2').value===''){
-document.getElementById('calcResult').textContent='กรุณากรอกตัวเลขทั้งสองช่อง';return;
+document.getElementById("startQuiz").addEventListener("click",startQuiz);
+function calcScore(){let a=+got.value,b=+total.value;scoreResult.textContent=(!b||a<0||a>b)?"กรุณากรอกคะแนนให้ถูกต้อง (คะแนนที่ได้ต้องไม่เกินคะแนนเต็ม)":`ได้ ${a} จาก ${b} คะแนน คิดเป็น ${(a/b*100).toFixed(2)}%`}
+function countWords(){let t=wordText.value.t;
 }
 let result;
 if(op==='+')result=a+b;
