@@ -1,0 +1,493 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#5146e5">
+<title>LearnSpace TH | พื้นที่ช่วยเรียนรู้</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,"Noto Sans Thai",sans-serif;background:#f5f6ff;color:#20223a}
+header{background:linear-gradient(135deg,#5146e5,#8275ff);color:white;padding:30px 18px 38px}
+nav{max-width:1000px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-size:21px;font-weight:bold}
+.hero{max-width:1000px;margin:30px auto 0}
+.hero h1{font-size:32px;margin:0 0 10px}
+.hero p{margin:0;color:#eeedff;line-height:1.7}
+main{max-width:1000px;margin:25px auto;padding:0 15px}
+.search{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;font-size:16px;margin-bottom:20px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{background:white;padding:19px;border-radius:16px;box-shadow:0 3px 14px #24245a0c}
+.card h3{margin:8px 0}
+.card p{color:#73758a;font-size:14px;line-height:1.6}
+.card button,.action{background:#5146e5;color:white;border:0;border-radius:10px;padding:11px 15px;font-size:15px;cursor:pointer}
+.card button{width:100%;margin-top:8px}
+button:hover{opacity:.88}
+.panel{display:none;background:white;padding:20px;border-radius:16px;margin-top:20px;box-shadow:0 3px 14px #24245a0c}
+.panel.active{display:block}
+.panel h2{margin-top:0}
+input,textarea,select{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #d9daea;border-radius:9px;font-size:15px}
+textarea{min-height:110px;resize:vertical}
+.result{background:#f0efff;padding:13px;border-radius:10px;margin-top:12px;white-space:pre-wrap;line-height:1.7}
+.option{display:block;padding:10px;border:1px solid #ddd;border-radius:9px;margin:8px 0;cursor:pointer}
+footer{text-align:center;padding:30px 15px;color:#85869a;font-size:13px}
+.back{background:#eeeef8;color:#333;margin-bottom:15px}
+.small{font-size:13px;color:#777}
+</style>
+</head>
+<body>
+
+<header>
+<nav>
+<div class="logo">📚 LearnSpace TH</div>
+<div>พื้นที่ช่วยเรียนรู้</div>
+</nav>
+<div class="hero">
+<h1>เรียนรู้ได้ทุกวัน ✨</h1>
+<p>เครื่องมือช่วยเรียนรู้ ใช้งานง่าย ฟรี และพร้อมให้คุณฝึกฝนได้ทุกที่</p>
+</div>
+</header>
+
+<main>
+<input class="search" id="search" placeholder="🔎 ค้นหาเครื่องมือที่ต้องการ..." oninput="searchTools()">
+
+<div class="tools" id="tools">
+<div class="card" data-name="คำนวณคะแนน">
+<div>📝</div><h3>คำนวณคะแนน</h3>
+<p>คำนวณคะแนนและเปอร์เซ็นต์ที่ได้</p>
+<button onclick="show('score')">เปิดเครื่องมือ</button>
+</div>
+<div class="card" data-name="นับคำ">
+<div>🔤</div><h3>นับคำและตัวอักษร</h3>
+<p>นับจำนวนคำ ตัวอักษร และบรรทัด</p>
+<button onclick="show('words')">เปิดเครื่องมือ</button>
+</div>
+<div class="card" data-name="แบบทดสอบ">
+<div>💡</div><h3>แบบทดสอบความรู้</h3>
+<p>ทดสอบความรู้ทั่วไปพร้อมตรวจคะแนน</p>
+<button onclick="show('quiz')">เปิดเครื่องมือ</button>
+</div>
+<div class="card" data-name="เครื่องคิดเลข">
+<div>🧮</div><h3>เครื่องคิดเลข</h3>
+<p>คำนวณเลขพื้นฐาน</p>
+<button onclick="show('calc')">เปิดเครื่องมือ</button>
+</div>
+<div class="card" data-name="สูตรคูณ">
+<div>✖️</div><h3>ตารางสูตรคูณ</h3>
+<p>ดูสูตรคูณแม่ 1 ถึง 25</p>
+<button onclick="show('table')">เปิดเครื่องมือ</button>
+</div>
+<div class="card" data-name="วางแผนอ่านหนังสือ">
+<div>📅</div><h3>วางแผนอ่านหนังสือ</h3>
+<p>บันทึกสิ่งที่ต้องอ่านและติดตามงาน</p>
+<button onclick="show('plan')">เปิดเครื่องมือ</button>
+</div>
+<div class="card" data-name="เกมคณิตศาสตร์">
+<div>🎮</div><h3>เกมคณิตศาสตร์</h3>
+<p>ฝึกคิดเลขผ่านเกมสั้น ๆ</p>
+<button onclick="show('game')">เปิดเครื่องมือ</button>
+</div>
+<div class="card" data-name="สรุปข้อความ">
+<div>📖</div><h3>สรุปข้อความ</h3>
+<p>ช่วยย่อข้อความโดยเลือกประโยคสำคัญช่วงต้น</p>
+<button onclick="show('summary')">เปิดเครื่องมือ</button>
+</div>
+<div class="card" data-name="คลังความรู้">
+<div>💭</div><h3>คลังความรู้ส่วนตัว</h3>
+<p>จดบันทึกความรู้ที่อยากเก็บไว้</p>
+<button onclick="show('notes')">เปิดเครื่องมือ</button>
+</div>
+</div>
+
+<!-- คะแนน -->
+<section class="panel" id="score">
+<button class="back" onclick="home()">← กลับหน้าหลัก</button>
+<h2>📝 คำนวณคะแนน</h2>
+<label>คะแนนที่ได้</label><input type="number" id="got" min="0" placeholder="เช่น 85">
+<label>คะแนนเต็ม</label><input type="number" id="total" min="1" placeholder="เช่น 100">
+<button class="action" onclick="scoreCalc()">คำนวณคะแนน</button>
+<div class="result" id="scoreResult">ผลลัพธ์จะแสดงที่นี่</div>
+</section>
+
+<!-- นับคำ -->
+<section class="panel" id="words">
+<button class="back" onclick="home()">← กลับหน้าหลัก</button>
+<h2>🔤 นับคำและตัวอักษร</h2>
+<textarea id="wordText" placeholder="พิมพ์หรือวางข้อความที่นี่..." oninput="countWords()"></textarea>
+<div class="result" id="wordResult">ตัวอักษร: 0 | คำ: 0 | บรรทัด: 0</div>
+</section>
+
+<!-- แบบทดสอบ -->
+<section class="panel" id="quiz">
+<button class="back" onclick="home()">← กลับหน้าหลัก</button>
+<h2>💡 แบบทดสอบความรู้</h2>
+<div id="quizArea"></div>
+<button class="action" onclick="checkQuiz()">ตรวจคำตอบ</button>
+<div class="result" id="quizResult"></div>
+</section>
+
+<!-- เครื่องคิดเลข -->
+<section class="panel" id="calc">
+<button class="back" onclick="home()">← กลับหน้าหลัก</button>
+<h2>🧮 เครื่องคิดเลข</h2>
+<input type="number" id="num1" placeholder="ตัวเลขที่ 1">
+<select id="operator">
+<option value="+">บวก (+)</option>
+<option value="-">ลบ (-)</option>
+<option value="*">คูณ (×)</option>
+<option value="/">หาร (÷)</option>
+<option value="%">เปอร์เซ็นต์ของ</option>
+</select>
+<input type="number" id="num2" placeholder="ตัวเลขที่ 2">
+<button class="action" onclick="calculate()">คำนวณ</button>
+<div class="result" id="calcResult">ผลลัพธ์จะแสดงที่นี่</div>
+</section>
+
+<!-- สูตรคูณ -->
+<section class="panel" id="table">
+<button class="back" onclick="home()">← กลับหน้าหลัก</button>
+<h2>✖️ ตารางสูตรคูณ</h2>
+<label>เลือกแม่สูตรคูณ</label>
+<input type="number" id="tableNum" min="1" max="25" value="2">
+<button class="action" onclick="multiplication()">แสดงสูตรคูณ</button>
+<div class="result" id="tableResult"></div>
+</section>
+
+<!-- วางแผน -->
+<section class="panel" id="plan">
+<button class="back" onclick="home()">← กลับหน้าหลัก</button>
+<h2>📅 วางแผนอ่านหนังสือ</h2>
+<input id="task" placeholder="สิ่งที่ต้องอ่านหรือทำ">
+<button class="action" onclick="addTask()">เพิ่มรายการ</button>
+<div class="result" id="taskList"></div>
+<p class="small">รายการจะถูกเก็บไว้ในเบราว์เซอร์ของอุปกรณ์นี้</p>
+</section>
+
+<!-- เกม -->
+<section class="panel" id="game">
+<button class="back" onclick="home()">← กลับหน้าหลัก</button>
+<h2>🎮 เกมคณิตศาสตร์</h2>
+<p>ตอบโจทย์ให้ถูกต้องเพื่อสะสมคะแนน</p>
+<div class="result" id="gameQuestion">กดเริ่มเกมเพื่อเล่น</div>
+<input type="number" id="gameAnswer" placeholder="คำตอบ">
+<button class="action" onclick="startGame()">เริ่มโจทย์ใหม่</button>
+<button class="action" onclick="answerGame()">ส่งคำตอบ</button>
+<div class="result" id="gameResult">คะแนน: 0</div>
+</section>
+
+<!-- สรุปข้อความ -->
+<section class="panel" id="summary">
+<button class="back" onclick="home()">← กลับหน้าหลัก</button>
+<h2>📖 สรุปข้อความ</h2>
+<textarea id="summaryInput" placeholder="วางข้อความที่ต้องการสรุป..."></textarea>
+<label>จำนวนประโยคที่ต้องการเก็บไว้</label>
+<select id="sentenceCount">
+<option value="1">1 ประโยค</option>
+<option value="2" selected>2 ประโยค</option>
+<option value="3">3 ประโยค</option>
+<option value="5">5 ประโยค</option>
+</select>
+<button class="action" onclick="summarize()">สรุปข้อความ</button>
+<div class="result" id="summaryResult"></div>
+<p class="small">เครื่องมือนี้เลือกประโยคช่วงต้นของข้อความ ไม่ใช่ AI ที่วิเคราะห์ความหมาย</p>
+</section>
+
+<!-- คลังความรู้ -->
+<section class="panel" id="notes">
+<button class="back" onclick="home()">← กลับหน้าหลัก</button>
+<h2>💭 คลังความรู้ส่วนตัว</h2>
+<input id="noteTitle" placeholder="หัวข้อ">
+<textarea id="noteBody" placeholder="เขียนความรู้ที่ต้องการบันทึก..."></textarea>
+<button class="action" onclick="saveNote()">บันทึกความรู้</button>
+<div class="result" id="noteList"></div>
+</section>
+</main>
+
+<footer>
+LearnSpace TH · พื้นที่เล็ก ๆ สำหรับการเรียนรู้<br>
+ใช้งานฟรี ไม่มีระบบสมัครสมาชิก
+</footer>
+
+<script>
+function show(id){
+document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+document.getElementById('tools').style.display='none';
+document.getElementById(id).classList.add('active');
+window.scrollTo({top:0,behavior:'smooth'});
+if(id==='plan') renderTasks();
+if(id==='notes') renderNotes();
+if(id==='quiz') renderQuiz();
+}
+function home(){
+document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+document.getElementById('tools').style.display='grid';
+document.getElementById('search').value='';
+searchTools();
+window.scrollTo({top:0,behavior:'smooth'});
+}
+function searchTools(){
+let q=document.getElementById('search').value.toLowerCase();
+document.querySelectorAll('.card').forEach(c=>{
+c.style.display=c.dataset.name.toLowerCase().includes(q)?'block':'none';
+});
+}
+function scoreCalc(){
+let g=Number(document.getElementById('got').value);
+let t=Number(document.getElementById('total').value);
+let r=document.getElementById('scoreResult');
+if(!Number.isFinite(g)||!Number.isFinite(t)||t<=0||g<0||g>t){
+r.textContent='กรุณากรอกคะแนนให้ถูกต้อง และคะแนนที่ได้ต้องไม่เกินคะแนนเต็ม';
+return;
+}
+r.textContent='คุณได้ '+(g/t*100).toFixed(2)+'%';
+}
+function countWords(){
+let s=document.getElementById('wordText').value;
+let words=s.trim()?s.trim().split(/\s+/).length:0;
+let lines=s?s.split(/\n/).length:0;
+document.getElementById('wordResult').textContent=
+'ตัวอักษร: '+s.length+' | คำ (แบ่งด้วยช่องว่าง): '+words+' | บรรทัด: '+lines;
+}
+function calculate(){
+let a=Number(document.getElementById('num1').value);
+let b=Number(document.getElementById('num2').value);
+let op=document.getElementById('operator').value;
+if(document.getElementById('num1').value===''||document.getElementById('num2').value===''){
+document.getElementById('calcResult').textContent='กรุณากรอกตัวเลขทั้งสองช่อง';return;
+}
+let result;
+if(op==='+')result=a+b;
+if(op==='-')result=a-b;
+if(op==='*')result=a*b;
+if(op==='/')result=b===0?'ไม่สามารถหารด้วยศูนย์ได้':a/b;
+if(op==='%')result=a*b/100;
+document.getElementById('calcResult').textContent='ผลลัพธ์: '+result;
+}
+function multiplication(){
+let n=Number(document.getElementById('tableNum').value);
+if(!Number.isInteger(n)||n<1||n>25){
+document.getElementById('tableResult').textContent='กรุณาเลือกแม่สูตรคูณตั้งแต่ 1 ถึง 25';return;
+}
+let s='';
+for(let i=1;i<=12;i++)s+=n+' × '+i+' = '+n*i+'\n';
+document.getElementById('tableResult').textContent=s;
+}
+const questions=[
+{q:'1. 12 × 8 เท่ากับเท่าไร?',a:['86','96','108','100'],c:1},
+{q:'2. ดาวเคราะห์ที่เราอาศัยอยู่คืออะไร?',a:['ดาวอังคาร','ดาวศุกร์','โลก','ดาวพฤหัสบดี'],c:2},
+{q:'3. น้ำมีสูตรทางเคมีว่าอะไร?',a:['CO2','H2O','O2','NaCl'],c:1},
+{q:'4. 100 หาร 4 ได้เท่าไร?',a:['20','25','30','40'],c:1},
+{q:'5. หนึ่งปีปกติมีกี่เดือน?',a:['10','11','12','13'],c:2}
+];
+function renderQuiz(){
+let html='';
+questions.forEach((q,i)=>{
+html+='<p><b>'+q.q+'</b></p>';
+q.a.forEach((a,j)=>{
+html+='<label class="option"><input style="width:auto;margin:0 8px 0 0" type="radio" name="q'+i+'" value="'+j+'">'+a+'</label>';
+});
+});
+document.getElementById('quizArea').innerHTML=html;
+document.getElementById('quizResult').textContent='';
+}
+function checkQuiz(){
+let score=0,answered=0;
+questions.forEach((q,i)=>{
+let chosen=document.querySelector('input[name="q'+i+'"]:checked');
+if(chosen){answered++;if(Number(chosen.value)===q.c)score++;}
+});
+document.getElementById('quizResult').textContent='ตอบแล้ว '+answered+'/'+questions.length+' ข้อ | คะแนน '+score+'/'+questions.length;
+}
+let tasks=JSON.parse(localStorage.getItem('learnspace_tasks')||'[]');
+function saveTasks(){localStorage.setItem('learnspace_tasks',JSON.stringify(tasks))}
+function renderTasks(){
+let el=document.getElementById('taskList');
+el.innerHTML='';
+if(!tasks.length){el.textContent='ยังไม่มีรายการ';return;}
+tasks.forEach((t,i)=>{
+let row=document.createElement('div');
+row.style.padding='8px 0';
+let cb=document.createElement('input');cb.type='checkbox';cb.checked=t.done;cb.style.width='auto';
+cb.onchange=()=>{tasks[i].done=cb.checked;saveTasks();renderTasks()};
+let span=document.createElement('span');span.textContent=' '+t.name+(t.done?' ✓':'');
+if(t.done)span.style.textDecoration='line-through';
+let del=document.createElement('button');del.textContent='ลบ';del.style.marginLeft='10px';
+del.onclick=()=>{tasks.splice(i,1);saveTasks();renderTasks()};
+row.append(cb,span,del);el.appendChild(row);
+});
+}
+function addTask(){
+let input=document.getElementById('task');
+let name=input.value.trim();
+if(!name)return;
+tasks.push({name,done:false});input.value='';saveTasks();renderTasks();
+}
+let gameA=0,gameB=0,gameScore=0,gameReady=false;
+function startGame(){
+gameA=Math.floor(Math.random()*20)+1;
+gameB=Math.floor(Math.random()*20)+1;
+gameReady=true;
+document.getElementById('gameQuestion').textContent=gameA+' + '+gameB+' = ?';
+document.getElementById('gameAnswer').value='';
+document.getElementById('gameAnswer').focus();
+}
+function answerGame(){
+if(!gameReady){document.getElementById('gameResult').textContent='กรุณากดเริ่มโจทย์ใหม่ก่อน';return;}
+let v=document.getElementById('gameAnswer').value;
+if(v===''){document.getElementById('gameResult').textContent='กรุณาใส่คำตอบ';return;}
+if(Number(v)===gameA+gameB){gameScore++;document.getElementById('gameResult').textContent='ถูกต้อง! คะแนน: '+gameScore;}
+else{document.getElementById('gameResult').textContent='ยังไม่ถูก คำตอบคือ '+(gameA+gameB)+' | คะแนน: '+gameScore;}
+gameReady=false;
+}
+function summarize(){
+let text=document.getElementById('summaryInput').value.trim();
+if(!text){document.getElementById('summaryResult').textContent='กรุณาใส่ข้อความก่อน';return;}
+let n=Number(document.getElementById('sentenceCount').value);
+let sentences=text.match(/[^.!?。！？\n]+[.!?。！？]?/g)||[text];
+document.getElementById('summaryResult').textContent=sentences.slice(0,n).join(' ').trim();
+}
+let notes=JSON.parse(localStorage.getItem('learnspace_notes')||'[]');
+function saveNote(){
+let title=document.getElementById('noteTitle').value.trim();
+let body=document.getElementById('noteBody').value.trim();
+if(!title||!body){alert('กรุณากรอกหัวข้อและเนื้อหา');return;}
+notes.push({title,body});localStorage.setItem('learnspace_notes',JSON.stringify(notes));
+document.getElementById('noteTitle').value='';
+document.getElementById('noteBody').value='';
+renderNotes();
+}
+function renderNotes(){
+let el=document.getElementById('noteList');el.innerHTML='';
+if(!notes.length){el.textContent='ยังไม่มีบันทึก';return;}
+notes.forEach((note,i)=>{
+let box=document.createElement('div');box.style.padding='10px 0';
+let h=document.createElement('b');h.textContent=note.title;
+let p=document.createElement('p');p.textContent=note.body;
+let del=document.createElement('button');del.textContent='ลบบันทึก';
+del.onclick=()=>{notes.splice(i,1);localStorage.setItem('learnspace_notes',JSON.stringify(notes));renderNotes()};
+box.append(h,p,del);el.appendChild(box);
+});
+}
+</script>
+</body>
+</html>
+><p><b>ค่าเฉลี่ย</b><br>ผลรวมของข้อมูล ÷ จำนวนข้อมูล</p></div>
+  <div class="card"><h3>🔬 วิทยาศาสตร์</h3><p><b>สถานะของสสาร</b><br>ของแข็ง ของเหลว และแก๊ส</p><p><b>การสังเคราะห์ด้วยแสง</b><br>พืชใช้พลังงานแสงเพื่อสร้างอาหาร</p></div>
+  <div class="card"><h3>🌏 ภาษาและสังคม</h3><p><b>ใจความสำคัญ</b><br>ข้อความหลักที่ผู้เขียนต้องการสื่อ</p><p><b>แผนที่</b><br>ภาพย่อของพื้นที่บนพื้นผิวโลก</p></div>
+  <div class="card"><h3>💡 เทคนิคการเรียน</h3><p>แบ่งเวลาอ่านเป็นช่วงสั้น ๆ พักเป็นระยะ และทบทวนเนื้อหาด้วยการลองอธิบายด้วยคำพูดของตนเอง</p></div>
+ </div>
+</section>
+</main>
+<footer>StudyKit · เครื่องมือช่วยเรียนรู้ฟรี</footer>
+
+<script>
+function go(id){
+ document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));
+ document.getElementById(id).classList.add('active');
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
+
+function calcScore(){
+ const a=Number(document.getElementById('got').value),b=Number(document.getElementById('total').value);
+ const out=document.getElementById('scoreResult');
+ if(document.getElementById('got').value===''||document.getElementById('total').value===''||b<=0||a<0){out.textContent='กรุณากรอกคะแนนให้ถูกต้อง';return}
+ out.innerHTML='คะแนนที่ได้ <b>'+a+'</b> จาก '+b+' คะแนน<br><span class="big">'+(a/b*100).toFixed(2)+'%</span>';
+}
+function countText(){
+ const t=document.getElementById('countText').value;
+ document.getElementById('chars').textContent=t.length;
+ document.getElementById('words').textContent=t.trim()?t.trim().split(/\s+/).length:0;
+ document.getElementById('lines').textContent=t? t.split(/\r\n|\r|\n/).length:0;
+}
+const questions=[
+ {q:'1. 12 × 8 มีค่าเท่าใด?',a:['86','96','108',' 100'],c:1},
+ {q:'2. โลกมีดาวบริวารตามธรรมชาติกี่ดวง?',a:['1 ดวง','2 ดวง','3 ดวง','4 ดวง'],c:0},
+ {q:'3. น้ำบริสุทธิ์มีสูตรเคมีคืออะไร?',a:['CO₂','O₂','H₂O','NaCl'],c:2},
+ {q:'4. 1 กิโลเมตรเท่ากับกี่เมตร?',a:['100','500','1,000','10,000'],c:2},
+ {q:'5. พืชใช้ส่วนใดดูดน้ำจากดินเป็นหลัก?',a:['ใบ','ราก','ดอก','ผล'],c:1}
+];
+function newQuiz(){
+ const area=document.getElementById('quizArea');
+ area.innerHTML=questions.map((q,i)=>'<div style="margin-bottom:18px"><b>'+q.q+'</b>'+q.a.map((a,j)=>'<label style="font-weight:400"><input style="width:auto" type="radio" name="q'+i+'" value="'+j+'"> '+a+'</label>').join('')+'</div>').join('');
+ document.getElementById('quizResult').textContent='เลือกคำตอบให้ครบ แล้วกดตรวจคำตอบ';
+}
+function checkQuiz(){
+ let score=0,answered=0;
+ questions.forEach((q,i)=>{const v=document.querySelector('input[name="q'+i+'"]:checked');if(v){answered++;if(Number(v.value)===q.c)score++}});
+ document.getElementById('quizResult').textContent='คุณตอบ '+answered+'/'+questions.length+' ข้อ · ได้ '+score+'/'+questions.length+' คะแนน';
+}
+newQuiz();
+
+function calculate(){
+ const x=Number(document.getElementById('num1').value),y=Number(document.getElementById('num2').value);
+ const op=document.getElementById('operation').value,out=document.getElementById('calcResult');
+ if(document.getElementById('num1').value===''){out.textContent='กรุณาใส่ตัวเลขที่ 1';return}
+ let r;
+ if(op==='add')r=x+y;
+ if(op==='sub')r=x-y;
+ if(op==='mul')r=x*y;
+ if(op==='div'){if(y===0){out.textContent='ไม่สามารถหารด้วยศูนย์ได้';return}r=x/y}
+ if(op==='pow')r=Math.pow(x,y);
+ if(op==='sqrt')r=Math.sqrt(x);
+ if(op==='cube')r=Math.pow(x,3);
+ if(op==='percent')r=x*y/100;
+ if(Number.isNaN(r)){out.textContent='กรุณาตรวจสอบตัวเลข';return}
+ out.innerHTML='ผลลัพธ์<br><span class="big">'+(Number.isFinite(r)?Number(r.toFixed(8)):r)+'</span>';
+}
+const tableSelect=document.getElementById('tableNum');
+for(let i=1;i<=25;i++)tableSelect.add(new Option('แม่ '+i,i));
+function showTable(){
+ const n=Number(tableSelect.value);
+ document.getElementById('tableResult').innerHTML='<b>แม่ '+n+'</b><br>'+Array.from({length:12},(_,i)=>n+' × '+(i+1)+' = '+n*(i+1)).join('<br>');
+}
+
+let plans=JSON.parse(localStorage.getItem('studykitPlans')||'[]');
+function renderPlans(){
+ const box=document.getElementById('planList');
+ if(!plans.length){box.innerHTML='<p class="muted">ยังไม่มีรายการ ลองเพิ่มแผนการอ่านของคุณ</p>';return}
+ box.innerHTML=plans.map((p,i)=>'<div class="result"><b>'+escapeHTML(p.date)+'</b><br>'+escapeHTML(p.task)+'<br><button class="action secondary" onclick="removePlan('+i+')">ลบรายการ</button></div>').join('');
+}
+function addPlan(){
+ const date=document.getElementById('planDate').value,task=document.getElementById('planTask').value.trim();
+ if(!date||!task){alert('กรุณากรอกวันที่และหัวข้อ');return}
+ plans.push({date,task});localStorage.setItem('studykitPlans',JSON.stringify(plans));
+ document.getElementById('planTask').value='';renderPlans();
+}
+function removePlan(i){plans.splice(i,1);localStorage.setItem('studykitPlans',JSON.stringify(plans));renderPlans()}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+renderPlans();
+
+let answer=0,gameScore=0;
+function startGame(){
+ const a=Math.floor(Math.random()*12)+1,b=Math.floor(Math.random()*12)+1;
+ const op=Math.random()<.5?'+':'×';
+ answer=op==='+'?a+b:a*b;
+ document.getElementById('question').textContent=a+' '+op+' '+b+' = ?';
+ document.getElementById('gameAnswer').value='';
+ document.getElementById('gameResult').textContent='คิดคำตอบแล้วกดส่งคำตอบ';
+}
+function answerGame(){
+ const v=document.getElementById('gameAnswer').value;
+ if(v===''){document.getElementById('gameResult').textContent='กรุณาพิมพ์คำตอบ';return}
+ if(Number(v)===answer){gameScore++;document.getElementById('gameResult').textContent='ถูกต้อง! เก่งมาก 🎉';}
+ else document.getElementById('gameResult').textContent='ยังไม่ถูก คำตอบที่ถูกคือ '+answer;
+ document.getElementById('gameScore').textContent=gameScore;
+ startGame();
+}
+
+function summarize(){
+ const t=document.getElementById('sourceText').value.trim();
+ const n=Number(document.getElementById('sentenceCount').value);
+ const out=document.getElementById('summaryResult');
+ if(!t){out.textContent='กรุณาวางข้อความก่อน';return}
+ const sentences=t.match(/[^.!?。！？\n]+[.!?。！？]?/g)||[t];
+ out.textContent=sentences.map(s=>s.trim()).filter(Boolean).slice(0,n).join(' ')||t;
+}
+document.getElementById('planDate').value=new Date().toISOString().slice(0,10);
+</script>
+</body>
+  </html>
+  
