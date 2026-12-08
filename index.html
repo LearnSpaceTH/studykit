@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; form-action 'self'; base-uri 'self';">
 <meta name="theme-color" content="#6554c0">
 <title>LearnSpace TH – พื้นที่ช่วยเรียนรู้</title>
 <style>
@@ -18,7 +19,7 @@ button.action{background:var(--primary);color:#fff;border:0;border-radius:10px;p
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:10px 0 16px}
 .subject{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-weight:500;margin:0}.subject input,.option input{width:auto;margin:3px 0 0}
 .question{border:1px solid var(--line);border-radius:13px;padding:13px;margin:12px 0}.question p{font-weight:650;margin:0 0 8px}.option{display:flex;align-items:flex-start;gap:9px;padding:7px 8px;border-radius:8px;font-weight:400;margin:4px 0}.correct{background:#e8f7ee}.wrong{background:#fff0f1}
-.result{margin-top:12px;padding:12px;border-radius:10px;background:#f2efff;white-space:pre-wrap}.feedback{font-size:14px;color:var(--muted);margin:6px 0 0}.item{padding:10px;border:1px solid var(--line);border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}.item button{border:0;border-radius:8px;padding:6px 10px;background:#fff0f1;color:#9c2637}
+.result{margin-top:12px;padding:12px;border-radius:10px;background:#f2efff;white-space:pre-wrap}.feedback{font-size:14px;color:var(--muted);margin:6px 0 0}.item{padding:10px;border:1px solid var(--line);border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}.item button{border:0;border-radius:8px;padding:6px 10px;background:#fff0f1;color:#9c2637;cursor:pointer;flex-shrink:0}.item span,.item div{overflow-wrap:anywhere}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}@media(max-width:600px){header{padding:23px 12px}.panel{padding:14px}}
 </style>
 </head>
@@ -52,19 +53,19 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}@media(m
 
 <section class="panel" id="score"><h2>คำนวณคะแนน</h2><div class="grid2"><div><label for="got">คะแนนที่ได้</label><input id="got" type="number" min="0" placeholder="เช่น 42"></div><div><label for="total">คะแนนเต็ม</label><input id="total" type="number" min="1" placeholder="เช่น 50"></div></div><button class="action" id="calcScore">คำนวณ</button><div class="result" id="scoreResult">ผลลัพธ์จะแสดงที่นี่</div></section>
 
-<section class="panel" id="words"><h2>นับคำและตัวอักษร</h2><label for="wordText">พิมพ์หรือวางข้อความ</label><textarea id="wordText" placeholder="ใส่ข้อความที่ต้องการนับ"></textarea><div class="result" id="wordResult">ตัวอักษร 0 | คำ 0</div></section>
+<section class="panel" id="words"><h2>นับคำและตัวอักษร</h2><label for="wordText">พิมพ์หรือวางข้อความ</label><textarea id="wordText" maxlength="50000" placeholder="ใส่ข้อความที่ต้องการนับ"></textarea><div class="result" id="wordResult">ตัวอักษร 0 | คำ 0</div></section>
 
-<section class="panel" id="calculator"><h2>เครื่องคิดเลข</h2><label for="calcInput">ใส่โจทย์ เช่น (25+5)*2</label><input id="calcInput" placeholder="เช่น 125/5+7"><button class="action" id="doCalc">คำนวณ</button><div class="result" id="calcResult">ผลลัพธ์จะแสดงที่นี่</div></section>
+<section class="panel" id="calculator"><h2>เครื่องคิดเลข</h2><label for="calcInput">ใส่โจทย์ เช่น (25+5)*2</label><input id="calcInput" maxlength="200" placeholder="เช่น 125/5+7"><button class="action" id="doCalc">คำนวณ</button><div class="result" id="calcResult">ผลลัพธ์จะแสดงที่นี่</div></section>
 
 <section class="panel" id="table"><h2>ตารางสูตรคูณ</h2><label for="tableNum">เลือกแม่สูตรคูณ</label><input id="tableNum" type="number" min="1" max="99" value="2"><button class="action" id="showTable">แสดงสูตรคูณ</button><div class="result" id="tableResult"></div></section>
 
-<section class="panel" id="planner"><h2>วางแผนอ่านหนังสือ</h2><label for="planInput">สิ่งที่ต้องอ่านหรือทำ</label><input id="planInput" placeholder="เช่น อ่านวิทยาศาสตร์บทที่ 2"><button class="action" id="addPlan">เพิ่มรายการ</button><div id="planList"></div></section>
+<section class="panel" id="planner"><h2>วางแผนอ่านหนังสือ</h2><label for="planInput">สิ่งที่ต้องอ่านหรือทำ</label><input id="planInput" maxlength="200" placeholder="เช่น อ่านวิทยาศาสตร์บทที่ 2"><button class="action" id="addPlan">เพิ่มรายการ</button><div class="feedback" id="planFeedback" aria-live="polite"></div><div id="planList"></div></section>
 
 <section class="panel" id="mathgame"><h2>เกมคณิตศาสตร์</h2><p id="gameQuestion">กด “โจทย์ใหม่” เพื่อเริ่มเกม</p><input id="gameAnswer" type="number" placeholder="คำตอบ"><button class="action" id="checkGame">ตรวจคำตอบ</button><button class="action secondary" id="newGame">โจทย์ใหม่</button><div class="result" id="gameResult"></div></section>
 
-<section class="panel" id="summary"><h2>ช่วยย่อข้อความ</h2><p>เครื่องมือนี้เลือกประโยคช่วงต้นของข้อความมาแสดง ไม่ใช่การสรุปด้วย AI</p><label for="longText">ข้อความต้นฉบับ</label><textarea id="longText" placeholder="วางข้อความที่ต้องการย่อ"></textarea><label for="sentenceCount">จำนวนประโยคที่ต้องการเก็บ</label><select id="sentenceCount"><option value="1">1 ประโยค</option><option value="2" selected>2 ประโยค</option><option value="3">3 ประโยค</option></select><button class="action" id="doSummary">ย่อข้อความ</button><div class="result" id="summaryResult"></div></section>
+<section class="panel" id="summary"><h2>ช่วยย่อข้อความ</h2><p>เครื่องมือนี้เลือกประโยคช่วงต้นของข้อความมาแสดง ไม่ใช่การสรุปด้วย AI</p><label for="longText">ข้อความต้นฉบับ</label><textarea id="longText" maxlength="50000" placeholder="วางข้อความที่ต้องการย่อ"></textarea><label for="sentenceCount">จำนวนประโยคที่ต้องการเก็บ</label><select id="sentenceCount"><option value="1">1 ประโยค</option><option value="2" selected>2 ประโยค</option><option value="3">3 ประโยค</option></select><button class="action" id="doSummary">ย่อข้อความ</button><div class="result" id="summaryResult"></div></section>
 
-<section class="panel" id="notes"><h2>คลังความรู้ส่วนตัว</h2><label for="noteTitle">หัวข้อ</label><input id="noteTitle" placeholder="ชื่อหัวข้อ"><label for="noteBody">เนื้อหา</label><textarea id="noteBody" placeholder="เขียนบันทึกความรู้ของคุณ"></textarea><button class="action" id="saveNote">บันทึกโน้ต</button><div id="noteList"></div></section>
+<section class="panel" id="notes"><h2>คลังความรู้ส่วนตัว</h2><label for="noteTitle">หัวข้อ</label><input id="noteTitle" maxlength="120" placeholder="ชื่อหัวข้อ"><label for="noteBody">เนื้อหา</label><textarea id="noteBody" maxlength="5000" placeholder="เขียนบันทึกความรู้ของคุณ"></textarea><button class="action" id="saveNote">บันทึกโน้ต</button><div class="feedback" id="noteFeedback" aria-live="polite"></div><div id="noteList"></div></section>
 </main>
 <footer>LearnSpace TH • สร้างขึ้นเพื่อเป็นเครื่องมือช่วยเรียนรู้</footer>
 <script>
@@ -122,22 +123,203 @@ const quizData=[
 ["การงานอาชีพ","hard","การวางแผนงานก่อนลงมือทำมีประโยชน์อย่างไร?",["ช่วยกำหนดขั้นตอนและเวลา","ทำให้งานไม่มีเป้าหมาย","เพิ่มความสับสน","ทำให้ไม่ต้องตรวจงาน"],0,"การวางแผนช่วยจัดลำดับขั้นตอนและบริหารเวลา."]
 ];
 
+const MAX_CALC_LEN=200;
+const MAX_CALC_DEPTH=32;
+const MAX_PLAN_LEN=200;
+const MAX_PLANS=200;
+const MAX_NOTE_TITLE_LEN=120;
+const MAX_NOTE_BODY_LEN=5000;
+const MAX_NOTES=200;
+const MAX_TEXT_LEN=50000;
+
 const $=id=>document.getElementById(id);
-$("subjectList").innerHTML='<label class="subject"><input type="checkbox" id="allSubjects" checked> ทุกวิชา (12 วิชา)</label>'+subjects.map(s=>`<label class="subject"><input type="checkbox" class="subjectCheck" value="${s}"> ${s}</label>`).join("");
+
+function el(tag,props,children){
+ const node=document.createElement(tag);
+ if(props){
+  for(const [k,v] of Object.entries(props)){
+   if(k==="className")node.className=v;
+   else if(k==="textContent")node.textContent=v;
+   else if(k==="dataset"&&v&&typeof v==="object"){
+    for(const [dk,dv] of Object.entries(v))node.dataset[dk]=String(dv);
+   }else node.setAttribute(k,String(v));
+  }
+ }
+ if(Array.isArray(children)){
+  children.forEach(c=>{if(c!==null&&c!==undefined)node.appendChild(typeof c==="string"?document.createTextNode(c):c);});
+ }
+ return node;
+}
+
+function safeLoadArray(key,validator){
+ try{
+  const raw=localStorage.getItem(key);
+  if(raw===null||raw==="")return{data:[],corrupted:false,storageError:false};
+  const parsed=JSON.parse(raw);
+  if(!Array.isArray(parsed))return{data:[],corrupted:true,storageError:false};
+  const valid=[];
+  let hadInvalid=false;
+  for(const item of parsed){
+   const clean=validator(item);
+   if(clean!==null)valid.push(clean);
+   else hadInvalid=true;
+  }
+  return{data:valid,corrupted:hadInvalid,storageError:false};
+ }catch{
+  return{data:[],corrupted:true,storageError:false};
+ }
+}
+
+function safeSaveArray(key,arr){
+ try{
+  localStorage.setItem(key,JSON.stringify(arr));
+  return{ok:true,error:""};
+ }catch(err){
+  const isQuota=err&&((err.name==="QuotaExceededError")||(err.code===22)||(err.code===1014));
+  return{ok:false,error:isQuota?"พื้นที่จัดเก็บในอุปกรณ์เต็ม ไม่สามารถบันทึกข้อมูลเพิ่มได้":"ไม่สามารถเข้าถึงพื้นที่จัดเก็บข้อมูลของเบราว์เซอร์ได้"};
+ }
+}
+
+function safeEvaluateMath(expr){
+ if(typeof expr!=="string"||!expr.trim()||expr.length>MAX_CALC_LEN)return null;
+ if(!/^[0-9+\-*/().%\s]+$/.test(expr)||/\+\+|--/.test(expr))return null;
+ const tokens=[];
+ let i=0;
+ while(i<expr.length){
+  const ch=expr[i];
+  if(/\s/.test(ch)){i++;continue;}
+  if(/[0-9.]/.test(ch)){
+   let numStr="",dots=0;
+   while(i<expr.length&&/[0-9.]/.test(expr[i])){
+    if(expr[i]===".")dots++;
+    if(dots>1)return null;
+    numStr+=expr[i++];
+   }
+   if(numStr===".")return null;
+   const val=Number(numStr);
+   if(!Number.isFinite(val))return null;
+   tokens.push({type:"num",value:val});
+   continue;
+  }
+  if("+-*/()%".includes(ch)){
+   tokens.push({type:"op",value:ch});
+   i++;
+   continue;
+  }
+  return null;
+ }
+ if(!tokens.length)return null;
+ let pos=0;
+ const peek=()=>tokens[pos];
+ const consume=()=>tokens[pos++];
+ function parseExpr(depth){
+  if(depth>MAX_CALC_DEPTH)throw new Error("depth");
+  let left=parseTerm(depth);
+  while(peek()&&peek().type==="op"&&(peek().value==="+"||peek().value==="-")){
+   const op=consume().value;
+   const right=parseTerm(depth);
+   left=op==="+"?left+right:left-right;
+   if(!Number.isFinite(left))throw new Error("range");
+  }
+  return left;
+ }
+ function parseTerm(depth){
+  if(depth>MAX_CALC_DEPTH)throw new Error("depth");
+  let left=parseFactor(depth);
+  while(peek()&&peek().type==="op"&&(peek().value==="*"||peek().value==="/"||peek().value==="%")){
+   const op=consume().value;
+   const right=parseFactor(depth);
+   if((op==="/"||op==="%")&&right===0)throw new Error("div0");
+   left=op==="*"?left*right:op==="/"?left/right:left%right;
+   if(!Number.isFinite(left))throw new Error("range");
+  }
+  return left;
+ }
+ function parseFactor(depth){
+  if(depth>MAX_CALC_DEPTH)throw new Error("depth");
+  const tok=peek();
+  if(!tok)throw new Error("syntax");
+  if(tok.type==="op"&&(tok.value==="+"||tok.value==="-")){
+   consume();
+   const val=parseFactor(depth+1);
+   return tok.value==="-"?-val:val;
+  }
+  if(tok.type==="op"&&tok.value==="("){
+   consume();
+   const val=parseExpr(depth+1);
+   const close=consume();
+   if(!close||close.type!=="op"||close.value!==")")throw new Error("paren");
+   return val;
+  }
+  if(tok.type==="num"){
+   consume();
+   return tok.value;
+  }
+  throw new Error("syntax");
+ }
+ try{
+  const result=parseExpr(0);
+  if(pos!==tokens.length||!Number.isFinite(result))return null;
+  return result===0?0:result;
+ }catch{
+  return null;
+ }
+}
+
+const subjectList=$("subjectList");
+const allInput=el("input",{type:"checkbox",id:"allSubjects",checked:"checked"});
+subjectList.appendChild(el("label",{className:"subject"},[allInput," ทุกวิชา (12 วิชา)"]));
+subjects.forEach(s=>{
+ const cb=el("input",{type:"checkbox",className:"subjectCheck",value:s});
+ subjectList.appendChild(el("label",{className:"subject"},[cb,` ${s}`]));
+});
 const allBox=$("allSubjects");
-allBox.addEventListener("change",()=>{document.querySelectorAll(".subjectCheck").forEach(x=>x.checked=false)});
+allBox.addEventListener("change",()=>{document.querySelectorAll(".subjectCheck").forEach(x=>{x.checked=false;});});
 document.querySelectorAll(".subjectCheck").forEach(x=>x.addEventListener("change",()=>{if(x.checked)allBox.checked=false;if(![...document.querySelectorAll(".subjectCheck")].some(y=>y.checked))allBox.checked=true;}));
 document.querySelectorAll(".tool").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tool").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===b.dataset.panel));}));
+
 let currentQuiz=[];
 function startQuiz(){
  const chosen=allBox.checked?subjects:[...document.querySelectorAll(".subjectCheck:checked")].map(x=>x.value);
  const level=$("level").value,wanted=Number($("count").value);
- let pool=quizData.filter(q=>chosen.includes(q[0])&&(level==="all"||q[1]===level));
- if(!pool.length){$("quizArea").innerHTML='<div class="result">ไม่พบข้อสอบในตัวเลือกนี้ กรุณาเลือกวิชาอื่นหรือเลือกระดับคละระดับ</div>';return;}
- pool.sort(()=>Math.random()-.5);currentQuiz=pool.slice(0,wanted);
- const note=currentQuiz.length<wanted?`<div class="result"><strong>แจ้งให้ทราบ:</strong> คุณเลือก ${wanted} ข้อ แต่ตัวเลือกนี้มีข้อสอบจริง ${currentQuiz.length} ข้อ ระบบจึงเริ่มแบบทดสอบด้วย ${currentQuiz.length} ข้อครับ</div>`:`<p class="feedback">มีข้อสอบ ${currentQuiz.length} ข้อ ตามจำนวนที่เลือก</p>`;
- $("quizArea").innerHTML=`<hr><h3>แบบทดสอบ (${currentQuiz.length} ข้อ)</h3>${note}<form id="quizForm">${currentQuiz.map((q,i)=>`<div class="question" id="q${i}"><p>${i+1}. [${q[0]}] ${q[2]}</p>${q[3].map((o,j)=>`<label class="option"><input type="radio" name="answer${i}" value="${j}"> ${String.fromCharCode(65+j)}. ${o}</label>`).join("")}<div class="feedback" id="fb${i}"></div></div>`).join("")}<button class="action" type="submit">ส่งคำตอบและตรวจคะแนน</button></form><div id="quizResult"></div>`;
- $("quizForm").addEventListener("submit",gradeQuiz);
+ const pool=quizData.filter(q=>chosen.includes(q[0])&&(level==="all"||q[1]===level));
+ const area=$("quizArea");
+ area.textContent="";
+ if(!pool.length){
+  area.appendChild(el("div",{className:"result",textContent:"ไม่พบข้อสอบในตัวเลือกนี้ กรุณาเลือกวิชาอื่นหรือเลือกระดับคละระดับ"}));
+  return;
+ }
+ for(let i=pool.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [pool[i],pool[j]]=[pool[j],pool[i]];
+ }
+ currentQuiz=pool.slice(0,wanted);
+ area.appendChild(document.createElement("hr"));
+ area.appendChild(el("h3",{textContent:`แบบทดสอบ (${currentQuiz.length} ข้อ)`}));
+ if(currentQuiz.length<wanted){
+  const noteBox=el("div",{className:"result"},[
+   el("strong",{textContent:"แจ้งให้ทราบ:"}),
+   ` คุณเลือก ${wanted} ข้อ แต่ตัวเลือกนี้มีข้อสอบจริง ${currentQuiz.length} ข้อ ระบบจึงเริ่มแบบทดสอบด้วย ${currentQuiz.length} ข้อครับ`
+  ]);
+  area.appendChild(noteBox);
+ }else{
+  area.appendChild(el("p",{className:"feedback",textContent:`มีข้อสอบ ${currentQuiz.length} ข้อ ตามจำนวนที่เลือก`}));
+ }
+ const form=el("form",{id:"quizForm"});
+ currentQuiz.forEach((q,i)=>{
+  const qBox=el("div",{className:"question",id:`q${i}`});
+  qBox.appendChild(el("p",{textContent:`${i+1}. [${q[0]}] ${q[2]}`}));
+  q[3].forEach((o,j)=>{
+   const radio=el("input",{type:"radio",name:`answer${i}`,value:String(j)});
+   qBox.appendChild(el("label",{className:"option"},[radio,` ${String.fromCharCode(65+j)}. ${o}`]));
+  });
+  qBox.appendChild(el("div",{className:"feedback",id:`fb${i}`}));
+  form.appendChild(qBox);
+ });
+ form.appendChild(el("button",{className:"action",type:"submit",textContent:"ส่งคำตอบและตรวจคะแนน"}));
+ area.appendChild(form);
+ area.appendChild(el("div",{id:"quizResult"}));
+ form.addEventListener("submit",gradeQuiz);
 }
 function gradeQuiz(e){
  e.preventDefault();let score=0;
@@ -145,9 +327,22 @@ function gradeQuiz(e){
  box.querySelectorAll(".option").forEach((l,j)=>{if(j===q[4])l.classList.add("correct");if(j===val&&val!==q[4])l.classList.add("wrong");});
  if(val===q[4])score++;$("fb"+i).textContent=`เฉลย: ${q[3][q[4]]} — ${q[5]}`;
  });
- document.querySelectorAll("#quizForm input").forEach(x=>x.disabled=true);document.querySelector('#quizForm button[type="submit"]').disabled=true;
- $("quizResult").innerHTML=`<div class="result"><strong>คะแนน ${score} / ${currentQuiz.length} (${Math.round(score/currentQuiz.length*100)}%)</strong><br>${score===currentQuiz.length?"ยอดเยี่ยม! ตอบถูกทุกข้อ":score>=currentQuiz.length/2?"ทำได้ดี ลองทบทวนข้อที่ผิดอีกครั้ง":"ไม่เป็นไร ลองอ่านเฉลยแล้วฝึกใหม่อีกครั้ง"}<br><button class="action" type="button" id="retryQuiz">ทำชุดใหม่</button></div>`;
- $("retryQuiz").addEventListener("click",startQuiz);
+ document.querySelectorAll("#quizForm input").forEach(x=>{x.disabled=true;});
+ const submitBtn=document.querySelector('#quizForm button[type="submit"]');
+ if(submitBtn)submitBtn.disabled=true;
+ const pct=Math.round(score/currentQuiz.length*100);
+ const summaryMsg=score===currentQuiz.length?"ยอดเยี่ยม! ตอบถูกทุกข้อ":score>=currentQuiz.length/2?"ทำได้ดี ลองทบทวนข้อที่ผิดอีกครั้ง":"ไม่เป็นไร ลองอ่านเฉลยแล้วฝึกใหม่อีกครั้ง";
+ const resBox=$("quizResult");
+ resBox.textContent="";
+ const retryBtn=el("button",{className:"action",type:"button",id:"retryQuiz",textContent:"ทำชุดใหม่"});
+ resBox.appendChild(el("div",{className:"result"},[
+  el("strong",{textContent:`คะแนน ${score} / ${currentQuiz.length} (${pct}%)`}),
+  document.createElement("br"),
+  summaryMsg,
+  document.createElement("br"),
+  retryBtn
+ ]));
+ retryBtn.addEventListener("click",startQuiz);
 }
 function getAvailableQuestions(){
  const chosen=allBox.checked?subjects:[...document.querySelectorAll(".subjectCheck:checked")].map(x=>x.value);
@@ -172,27 +367,188 @@ $("count").addEventListener("change",updateQuizAvailability);
 $("startQuiz").addEventListener("click",startQuiz);
 updateQuizAvailability();
 
-$("calcScore").addEventListener("click",()=>{const a=Number($("got").value),b=Number($("total").value);$("scoreResult").textContent=($("got").value===""||$("total").value===""||b<=0||a<0||a>b)?"กรุณากรอกคะแนนให้ถูกต้อง (คะแนนที่ได้ต้องไม่เกินคะแนนเต็ม)":`ได้ ${a} จาก ${b} คะแนน คิดเป็น ${(a/b*100).toFixed(2)}%`;});
-$("wordText").addEventListener("input",()=>{const t=$("wordText").value.trim();const words=t?t.split(/\s+/u).length:0;$("wordResult").textContent=`ตัวอักษร ${$("wordText").value.length} | คำ/ส่วนที่คั่นด้วยช่องว่าง ${words}`;});
-$("doCalc").addEventListener("click",()=>{const s=$("calcInput").value.trim();if(!s){$("calcResult").textContent="กรุณาใส่โจทย์";return;}if(!/^[0-9+\-*/().%\s]+$/.test(s)){$("calcResult").textContent="กรุณาใช้เฉพาะตัวเลขและเครื่องหมาย + - * / % ( )";return;}try{const v=Function('"use strict";return ('+s+')')();$("calcResult").textContent=Number.isFinite(v)?`ผลลัพธ์: ${v}`:"ไม่สามารถคำนวณโจทย์นี้ได้";}catch{$("calcResult").textContent="รูปแบบโจทย์ไม่ถูกต้อง";}});
-$("showTable").addEventListener("click",()=>{const n=Number($("tableNum").value);if(!Number.isInteger(n)||n<1||n>99){$("tableResult").textContent="กรุณาเลือกแม่สูตรคูณ 1–99";return;}$("tableResult").textContent=Array.from({length:12},(_,i)=>`${n} × ${i+1} = ${n*(i+1)}`).join("\n");});
+$("calcScore").addEventListener("click",()=>{
+ const rawGot=$("got").value.trim(),rawTotal=$("total").value.trim();
+ const a=Number(rawGot),b=Number(rawTotal);
+ $("scoreResult").textContent=(rawGot===""||rawTotal===""||!Number.isFinite(a)||!Number.isFinite(b)||b<=0||a<0||a>b)?"กรุณากรอกคะแนนให้ถูกต้อง (คะแนนที่ได้ต้องไม่เกินคะแนนเต็ม)":`ได้ ${a} จาก ${b} คะแนน คิดเป็น ${(a/b*100).toFixed(2)}%`;
+});
 
-let plans=JSON.parse(localStorage.getItem("ls_plans")||"[]");
-function renderPlans(){$("planList").innerHTML=plans.length?plans.map((p,i)=>`<div class="item"><span>${escapeHTML(p)}</span><button data-del-plan="${i}">ลบ</button></div>`).join(""):"<p class='feedback'>ยังไม่มีรายการ</p>";}
-$("addPlan").addEventListener("click",()=>{const v=$("planInput").value.trim();if(!v)return;plans.push(v);localStorage.setItem("ls_plans",JSON.stringify(plans));$("planInput").value="";renderPlans();});
-$("planList").addEventListener("click",e=>{const b=e.target.closest("[data-del-plan]");if(!b)return;plans.splice(Number(b.dataset.delPlan),1);localStorage.setItem("ls_plans",JSON.stringify(plans));renderPlans();});renderPlans();
+$("wordText").addEventListener("input",()=>{
+ const val=$("wordText").value.slice(0,MAX_TEXT_LEN);
+ const t=val.trim();
+ const words=t?t.split(/\s+/u).length:0;
+ $("wordResult").textContent=`ตัวอักษร ${val.length} | คำ/ส่วนที่คั่นด้วยช่องว่าง ${words}`;
+});
+
+$("doCalc").addEventListener("click",()=>{
+ const s=$("calcInput").value.trim();
+ if(!s){$("calcResult").textContent="กรุณาใส่โจทย์";return;}
+ if(s.length>MAX_CALC_LEN){$("calcResult").textContent=`โจทย์ยาวเกินกำหนด (สูงสุด ${MAX_CALC_LEN} ตัวอักษร)`;return;}
+ if(!/^[0-9+\-*/().%\s]+$/.test(s)){$("calcResult").textContent="กรุณาใช้เฉพาะตัวเลขและเครื่องหมาย + - * / % ( )";return;}
+ const v=safeEvaluateMath(s);
+ $("calcResult").textContent=v!==null?`ผลลัพธ์: ${v}`:"ไม่สามารถคำนวณโจทย์นี้ได้ (ตรวจสอบรูปแบบหรือการหารด้วยศูนย์)";
+});
+
+$("showTable").addEventListener("click",()=>{
+ const n=Number($("tableNum").value);
+ if(!Number.isInteger(n)||n<1||n>99){$("tableResult").textContent="กรุณาเลือกแม่สูตรคูณ 1–99";return;}
+ $("tableResult").textContent=Array.from({length:12},(_,i)=>`${n} × ${i+1} = ${n*(i+1)}`).join("\n");
+});
+
+const planState=safeLoadArray("ls_plans",item=>typeof item==="string"&&item.trim()?item.trim().slice(0,MAX_PLAN_LEN):null);
+let plans=planState.data;
+let planCorrupted=planState.corrupted;
+if(planCorrupted)$("planFeedback").textContent="พบข้อมูลรายการเดิมในอุปกรณ์ผิดรูปแบบ ระบบแสดงเฉพาะข้อมูลที่อ่านได้ (ไม่ได้ลบข้อมูลเดิม)";
+
+function renderPlans(){
+ const list=$("planList");
+ list.textContent="";
+ if(!plans.length){
+  list.appendChild(el("p",{className:"feedback",textContent:"ยังไม่มีรายการ"}));
+  return;
+ }
+ plans.forEach((p,i)=>{
+  const row=el("div",{className:"item"},[
+   el("span",{textContent:p}),
+   el("button",{type:"button",dataset:{delPlan:i},textContent:"ลบ"})
+  ]);
+  list.appendChild(row);
+ });
+}
+$("addPlan").addEventListener("click",()=>{
+ const v=$("planInput").value.trim();
+ if(!v)return;
+ if(v.length>MAX_PLAN_LEN){$("planFeedback").textContent=`ข้อความยาวเกินกำหนด (สูงสุด ${MAX_PLAN_LEN} ตัวอักษร)`;return;}
+ if(plans.length>=MAX_PLANS){$("planFeedback").textContent=`บันทึกรายการได้สูงสุด ${MAX_PLANS} รายการ กรุณาลบรายการเก่าออกก่อน`;return;}
+ plans.push(v);
+ const res=safeSaveArray("ls_plans",plans);
+ if(!res.ok){
+  plans.pop();
+  $("planFeedback").textContent=res.error;
+  return;
+ }
+ $("planFeedback").textContent="";
+ $("planInput").value="";
+ renderPlans();
+});
+$("planList").addEventListener("click",e=>{
+ const b=e.target.closest("[data-del-plan]");
+ if(!b)return;
+ const idx=Number(b.dataset.delPlan);
+ if(!Number.isInteger(idx)||idx<0||idx>=plans.length)return;
+ const removed=plans.splice(idx,1);
+ const res=safeSaveArray("ls_plans",plans);
+ if(!res.ok){
+  plans.splice(idx,0,removed[0]);
+  $("planFeedback").textContent=res.error;
+  return;
+ }
+ $("planFeedback").textContent="";
+ renderPlans();
+});
+renderPlans();
 
 let answer=0;
-function newGame(){const a=Math.floor(Math.random()*20)+1,b=Math.floor(Math.random()*20)+1,ops=["+","-","×"],op=ops[Math.floor(Math.random()*ops.length)];answer=op==="+"?a+b:op==="-"?a-b:a*b;$("gameQuestion").textContent=`${a} ${op} ${b} = ?`;$("gameAnswer").value="";$("gameResult").textContent="";}
-$("newGame").addEventListener("click",newGame);$("checkGame").addEventListener("click",()=>{$("gameResult").textContent=$("gameAnswer").value===""?"กรุณาใส่คำตอบ":Number($("gameAnswer").value)===answer?"ถูกต้อง! เก่งมาก 🎉":`ยังไม่ถูก คำตอบที่ถูกคือ ${answer}`;});
+function newGame(){
+ const a=Math.floor(Math.random()*20)+1,b=Math.floor(Math.random()*20)+1,ops=["+","-","×"],op=ops[Math.floor(Math.random()*ops.length)];
+ answer=op==="+"?a+b:op==="-"?a-b:a*b;
+ $("gameQuestion").textContent=`${a} ${op} ${b} = ?`;
+ $("gameAnswer").value="";
+ $("gameResult").textContent="";
+}
+$("newGame").addEventListener("click",newGame);
+$("checkGame").addEventListener("click",()=>{
+ const raw=$("gameAnswer").value.trim();
+ const val=Number(raw);
+ $("gameResult").textContent=(raw===""||!Number.isFinite(val))?"กรุณาใส่คำตอบ":val===answer?"ถูกต้อง! เก่งมาก 🎉":`ยังไม่ถูก คำตอบที่ถูกคือ ${answer}`;
+});
 
-$("doSummary").addEventListener("click",()=>{const t=$("longText").value.trim();if(!t){$("summaryResult").textContent="กรุณาใส่ข้อความก่อน";return;}const parts=t.match(/[^.!?。！？]+[.!?。！？]?/gu)||[t];$("summaryResult").textContent=parts.slice(0,Number($("sentenceCount").value)).join("").trim();});
+$("doSummary").addEventListener("click",()=>{
+ const t=$("longText").value.trim().slice(0,MAX_TEXT_LEN);
+ if(!t){$("summaryResult").textContent="กรุณาใส่ข้อความก่อน";return;}
+ const rawCount=Number($("sentenceCount").value);
+ const count=Number.isInteger(rawCount)&&rawCount>=1&&rawCount<=10?rawCount:2;
+ const parts=t.match(/[^.!?。！？]+[.!?。！？]?/gu)||[t];
+ $("summaryResult").textContent=parts.slice(0,count).join("").trim();
+});
 
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-let notes=JSON.parse(localStorage.getItem("ls_notes")||"[]");
-function renderNotes(){$("noteList").innerHTML=notes.length?notes.map((n,i)=>`<div class="item"><div><strong>${escapeHTML(n.title)}</strong><br><span>${escapeHTML(n.body).replace(/\n/g,"<br>")}</span></div><button data-del-note="${i}">ลบ</button></div>`).join(""):"<p class='feedback'>ยังไม่มีโน้ต</p>";}
-$("saveNote").addEventListener("click",()=>{const title=$("noteTitle").value.trim(),body=$("noteBody").value.trim();if(!title||!body){alert("กรุณากรอกหัวข้อและเนื้อหา");return;}notes.unshift({title,body});localStorage.setItem("ls_notes",JSON.stringify(notes));$("noteTitle").value="";$("noteBody").value="";renderNotes();});
-$("noteList").addEventListener("click",e=>{const b=e.target.closest("[data-del-note]");if(!b)return;notes.splice(Number(b.dataset.delNote),1);localStorage.setItem("ls_notes",JSON.stringify(notes));renderNotes();});renderNotes();
+const noteState=safeLoadArray("ls_notes",item=>{
+ if(!item||typeof item!=="object"||Array.isArray(item))return null;
+ if(typeof item.title!=="string"||typeof item.body!=="string")return null;
+ const title=item.title.trim().slice(0,MAX_NOTE_TITLE_LEN);
+ const body=item.body.trim().slice(0,MAX_NOTE_BODY_LEN);
+ if(!title||!body)return null;
+ return{title,body};
+});
+let notes=noteState.data;
+let noteCorrupted=noteState.corrupted;
+if(noteCorrupted)$("noteFeedback").textContent="พบข้อมูลโน้ตบางส่วนผิดรูปแบบ ระบบแสดงเฉพาะข้อมูลที่อ่านได้ (ไม่ได้ลบข้อมูลเดิม)";
+
+function renderNotes(){
+ const list=$("noteList");
+ list.textContent="";
+ if(!notes.length){
+  list.appendChild(el("p",{className:"feedback",textContent:"ยังไม่มีโน้ต"}));
+  return;
+ }
+ notes.forEach((n,i)=>{
+  const bodySpan=document.createElement("span");
+  const lines=n.body.split("\n");
+  lines.forEach((line,idx)=>{
+   bodySpan.appendChild(document.createTextNode(line));
+   if(idx<lines.length-1)bodySpan.appendChild(document.createElement("br"));
+  });
+  const contentDiv=el("div",null,[
+   el("strong",{textContent:n.title}),
+   document.createElement("br"),
+   bodySpan
+  ]);
+  const row=el("div",{className:"item"},[
+   contentDiv,
+   el("button",{type:"button",dataset:{delNote:i},textContent:"ลบ"})
+  ]);
+  list.appendChild(row);
+ });
+}
+$("saveNote").addEventListener("click",()=>{
+ const title=$("noteTitle").value.trim(),body=$("noteBody").value.trim();
+ if(!title||!body){alert("กรุณากรอกหัวข้อและเนื้อหา");return;}
+ if(title.length>MAX_NOTE_TITLE_LEN||body.length>MAX_NOTE_BODY_LEN){
+  $("noteFeedback").textContent=`หัวข้อสูงสุด ${MAX_NOTE_TITLE_LEN} ตัวอักษร และเนื้อหาสูงสุด ${MAX_NOTE_BODY_LEN} ตัวอักษร`;
+  return;
+ }
+ if(notes.length>=MAX_NOTES){
+  $("noteFeedback").textContent=`บันทึกโน้ตได้สูงสุด ${MAX_NOTES} รายการ กรุณาลบโน้ตเก่าออกก่อน`;
+  return;
+ }
+ notes.unshift({title,body});
+ const res=safeSaveArray("ls_notes",notes);
+ if(!res.ok){
+  notes.shift();
+  $("noteFeedback").textContent=res.error;
+  return;
+ }
+ $("noteFeedback").textContent="";
+ $("noteTitle").value="";
+ $("noteBody").value="";
+ renderNotes();
+});
+$("noteList").addEventListener("click",e=>{
+ const b=e.target.closest("[data-del-note]");
+ if(!b)return;
+ const idx=Number(b.dataset.delNote);
+ if(!Number.isInteger(idx)||idx<0||idx>=notes.length)return;
+ const removed=notes.splice(idx,1);
+ const res=safeSaveArray("ls_notes",notes);
+ if(!res.ok){
+  notes.splice(idx,0,removed[0]);
+  $("noteFeedback").textContent=res.error;
+  return;
+ }
+ $("noteFeedback").textContent="";
+ renderNotes();
+});
+renderNotes();
 </script>
 </body>
 </html>
