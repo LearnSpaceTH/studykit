@@ -61,6 +61,8 @@ const MAX_NOTE_BODY_LEN=5000;
 const MAX_NOTES=200;
 const MAX_TEXT_LEN=50000;
 const MAX_STORAGE_CHARS=1500000;
+const MAX_IMPORT_BYTES=2*1024*1024;
+const MAX_IMPORT_CHARS=1500000;
 
 const $=id=>document.getElementById(id);
 
@@ -88,13 +90,44 @@ function isStorageAccessError(err){
  return msg.includes("localstorage")||msg.includes("storage")||msg.includes("access is denied");
 }
 
+function safeReadRaw(key){
+ try{
+  return{ok:true,raw:localStorage.getItem(key),storageError:false};
+ }catch(err){
+  return{ok:false,raw:null,storageError:isStorageAccessError(err)};
+ }
+}
+
+function validatePlanItem(item){
+ if(typeof item!=="string")return{value:null,truncated:false};
+ const trimmed=item.trim();
+ if(!trimmed)return{value:null,truncated:false};
+ return{
+  value:trimmed.slice(0,MAX_PLAN_LEN),
+  truncated:trimmed.length>MAX_PLAN_LEN
+ };
+}
+
+function validateNoteItem(item){
+ if(!item||typeof item!=="object"||Array.isArray(item))return{value:null,truncated:false};
+ if(typeof item.title!=="string"||typeof item.body!=="string")return{value:null,truncated:false};
+ const rawTitle=item.title.trim();
+ const rawBody=item.body.trim();
+ if(!rawTitle||!rawBody)return{value:null,truncated:false};
+ return{
+  value:{
+   title:rawTitle.slice(0,MAX_NOTE_TITLE_LEN),
+   body:rawBody.slice(0,MAX_NOTE_BODY_LEN)
+  },
+  truncated:rawTitle.length>MAX_NOTE_TITLE_LEN||rawBody.length>MAX_NOTE_BODY_LEN
+ };
+}
+
 function safeLoadArray(key,validator,maxItems){
  const limit=Number.isInteger(maxItems)&&maxItems>0?maxItems:200;
  const maxInspect=limit*5;
- let raw=null;
- try{
-  raw=localStorage.getItem(key);
- }catch(err){
+ const rawRes=safeReadRaw(key);
+ if(!rawRes.ok){
   return{
    data:[],
    corrupted:false,
@@ -103,12 +136,15 @@ function safeLoadArray(key,validator,maxItems){
    hadTruncatedItem:false,
    storageError:true,
    protectExisting:true,
-   errorMessage:isStorageAccessError(err)
+   errorMessage:rawRes.storageError
     ?"ไม่สามารถเข้าถึงพื้นที่จัดเก็บข้อมูลของเบราว์เซอร์ได้ (เช่น โหมดส่วนตัวหรือเบราว์เซอร์บล็อก Storage)"
     :"ไม่สามารถอ่านข้อมูลจากพื้นที่จัดเก็บข้อมูลของเบราว์เซอร์ได้"
   };
  }
- if(raw===null||raw==="")return{data:[],corrupted:false,oversized:false,truncated:false,hadTruncatedItem:false,storageError:false,protectExisting:false,errorMessage:""};
+ const raw=rawRes.raw;
+ if(raw===null||raw===""){
+  return{data:[],corrupted:false,oversized:false,truncated:false,hadTruncatedItem:false,storageError:false,protectExisting:false,errorMessage:""};
+ }
  if(typeof raw!=="string"||raw.length>MAX_STORAGE_CHARS){
   return{
    data:[],
@@ -118,7 +154,7 @@ function safeLoadArray(key,validator,maxItems){
    hadTruncatedItem:false,
    storageError:false,
    protectExisting:true,
-   errorMessage:`ข้อมูลเดิมใน ${key} มีขนาดเกินขีดจำกัดที่ปลอดภัย (${MAX_STORAGE_CHARS.toLocaleString("th-TH")} ตัวอักษร) ระบบจึงไม่โหลดเข้าสู่หน่วยความจำและยังคงรักษาข้อมูลเดิมไว้`
+   errorMessage:`ข้อมูลเดิมใน ${key} มีขนาดเกินขีดจำกัดที่ปลอดภัย (${MAX_STORAGE_CHARS.toLocaleString("th-TH")} ตัวอักษร) ระบบจึงไม่โหลดเข้าสู่หน่วยความจำและยังคงรักษาข้อมูลเดิมไว้ (กรุณาส่งออกข้อมูลสำรองก่อนดำเนินการ)`
   };
  }
  try{
@@ -132,7 +168,7 @@ function safeLoadArray(key,validator,maxItems){
     hadTruncatedItem:false,
     storageError:false,
     protectExisting:true,
-    errorMessage:"พบข้อมูลเดิมในอุปกรณ์ผิดรูปแบบ (ไม่ใช่รายการแบบ Array) ระบบยังคงรักษาข้อมูลเดิมไว้และไม่ได้ลบทิ้ง"
+    errorMessage:"พบข้อมูลเดิมในอุปกรณ์ผิดรูปแบบ (ไม่ใช่รายการแบบ Array) ระบบยังคงรักษาข้อมูลเดิมไว้และระงับการบันทึกทับอัตโนมัติ"
    };
   }
   const valid=[];
@@ -152,14 +188,19 @@ function safeLoadArray(key,validator,maxItems){
     hadInvalid=true;
    }
   }
-  const protectExisting=truncated||(hadInvalid&&valid.length===0);
+  // ป้องกันการเขียนทับข้อมูลเดิมโดยอัตโนมัติทุกกรณีที่มีการกรอง ตัดทอน หรือข้อมูลเกินกำหนด
+  const protectExisting=truncated||hadInvalid||hadTruncatedItem;
   let errorMessage="";
   if(truncated){
-   errorMessage=`พบข้อมูลเดิมมากกว่า ${limit} รายการ ระบบโหลดเฉพาะ ${valid.length} รายการแรกเข้าสู่หน่วยความจำ และระงับการบันทึกทับชั่วคราวเพื่อรักษาข้อมูลเดิมทั้งหมดไว้`;
+   errorMessage=`พบข้อมูลเดิมมากกว่า ${limit} รายการ ระบบโหลดเฉพาะ ${valid.length} รายการแรกเข้าสู่หน่วยความจำ และระงับการบันทึกทับอัตโนมัติเพื่อรักษาข้อมูลเดิมทั้งหมดไว้ (แนะนำให้ส่งออกข้อมูลสำรอง JSON ก่อน)`;
   }else if(hadInvalid&&valid.length===0){
    errorMessage="ข้อมูลเดิมทั้งหมดผิดรูปแบบหรือไม่สมบูรณ์ ระบบไม่สามารถกู้คืนได้และยังคงรักษาข้อมูลเดิมไว้โดยไม่ลบทิ้ง";
-  }else if(hadInvalid||hadTruncatedItem){
-   errorMessage="พบข้อมูลเดิมบางส่วนผิดรูปแบบหรือยาวเกินกำหนด ระบบแสดงเฉพาะข้อมูลที่อ่านได้อย่างปลอดภัย (ไม่ได้ลบข้อมูลเดิม)";
+  }else if(hadInvalid&&hadTruncatedItem){
+   errorMessage="พบข้อมูลเดิมบางส่วนผิดรูปแบบและบางรายการยาวเกินขีดจำกัด ระบบแสดงเฉพาะข้อมูลที่ปลอดภัยและระงับการบันทึกทับอัตโนมัติเพื่อไม่ให้ข้อมูลต้นฉบับสูญหาย";
+  }else if(hadInvalid){
+   errorMessage="พบข้อมูลเดิมมีรายการที่ถูกต้องและรายการผิดรูปแบบปะปนกัน ระบบแสดงเฉพาะรายการที่ถูกต้องและระงับการบันทึกทับอัตโนมัติเพื่อรักษาข้อมูลต้นฉบับไว้";
+  }else if(hadTruncatedItem){
+   errorMessage="พบข้อมูลเดิมบางรายการยาวเกินขีดจำกัดและถูกตัดทอนสำหรับแสดงผล ระบบจึงระงับการบันทึกทับอัตโนมัติเพื่อรักษาข้อความต้นฉบับในอุปกรณ์ไว้";
   }
   return{
    data:valid,
@@ -414,20 +455,32 @@ $("showTable").addEventListener("click",()=>{
  $("tableResult").textContent=Array.from({length:12},(_,i)=>`${n} × ${i+1} = ${n*(i+1)}`).join("\n");
 });
 
-function validatePlanItem(item){
- if(typeof item!=="string")return{value:null,truncated:false};
- const trimmed=item.trim();
- if(!trimmed)return{value:null,truncated:false};
- return{
-  value:trimmed.slice(0,MAX_PLAN_LEN),
-  truncated:trimmed.length>MAX_PLAN_LEN
- };
-}
-
 const planState=safeLoadArray("ls_plans",validatePlanItem,MAX_PLANS);
 let plans=planState.data;
-const planProtectExisting=planState.protectExisting;
+let planProtectExisting=planState.protectExisting;
 if(planState.errorMessage)$("planFeedback").textContent=planState.errorMessage;
+
+function renderPlanRecoveryActions(){
+ const box=$("planRecoveryActions");
+ if(!box)return;
+ box.textContent="";
+ if(planProtectExisting&&!planState.storageError&&plans.length>0){
+  const btn=el("button",{className:"action secondary",type:"button",id:"recoverPlansBtn",textContent:`กู้คืนเฉพาะรายการที่อ่านได้ (${plans.length} รายการ)`});
+  btn.addEventListener("click",()=>{
+   const ok=confirm(`คำเตือน: แนะนำให้กด "ส่งออกข้อมูลสำรอง (JSON)" ก่อนดำเนินการ\n\nคุณยินยอมแทนที่ข้อมูล ls_plans เดิมด้วยรายการที่อ่านได้ ${plans.length} รายการหรือไม่?`);
+   if(!ok)return;
+   const res=safeSaveArray("ls_plans",plans);
+   if(!res.ok){
+    $("planFeedback").textContent=res.error;
+    return;
+   }
+   planProtectExisting=false;
+   $("planFeedback").textContent=`กู้คืนและบันทึกแผนการอ่าน ${plans.length} รายการเรียบร้อยแล้ว`;
+   renderPlanRecoveryActions();
+  });
+  box.appendChild(btn);
+ }
+}
 
 function renderPlans(){
  const list=$("planList");
@@ -483,6 +536,7 @@ $("planList").addEventListener("click",e=>{
  $("planFeedback").textContent="";
  renderPlans();
 });
+renderPlanRecoveryActions();
 renderPlans();
 
 let answer=0;
@@ -509,25 +563,32 @@ $("doSummary").addEventListener("click",()=>{
  $("summaryResult").textContent=parts.slice(0,count).join("").trim();
 });
 
-function validateNoteItem(item){
- if(!item||typeof item!=="object"||Array.isArray(item))return{value:null,truncated:false};
- if(typeof item.title!=="string"||typeof item.body!=="string")return{value:null,truncated:false};
- const rawTitle=item.title.trim();
- const rawBody=item.body.trim();
- if(!rawTitle||!rawBody)return{value:null,truncated:false};
- return{
-  value:{
-   title:rawTitle.slice(0,MAX_NOTE_TITLE_LEN),
-   body:rawBody.slice(0,MAX_NOTE_BODY_LEN)
-  },
-  truncated:rawTitle.length>MAX_NOTE_TITLE_LEN||rawBody.length>MAX_NOTE_BODY_LEN
- };
-}
-
 const noteState=safeLoadArray("ls_notes",validateNoteItem,MAX_NOTES);
 let notes=noteState.data;
-const noteProtectExisting=noteState.protectExisting;
+let noteProtectExisting=noteState.protectExisting;
 if(noteState.errorMessage)$("noteFeedback").textContent=noteState.errorMessage;
+
+function renderNoteRecoveryActions(){
+ const box=$("noteRecoveryActions");
+ if(!box)return;
+ box.textContent="";
+ if(noteProtectExisting&&!noteState.storageError&&notes.length>0){
+  const btn=el("button",{className:"action secondary",type:"button",id:"recoverNotesBtn",textContent:`กู้คืนเฉพาะโน้ตที่อ่านได้ (${notes.length} รายการ)`});
+  btn.addEventListener("click",()=>{
+   const ok=confirm(`คำเตือน: แนะนำให้กด "ส่งออกข้อมูลสำรอง (JSON)" ก่อนดำเนินการ\n\nคุณยินยอมแทนที่ข้อมูล ls_notes เดิมด้วยโน้ตที่อ่านได้ ${notes.length} รายการหรือไม่?`);
+   if(!ok)return;
+   const res=safeSaveArray("ls_notes",notes);
+   if(!res.ok){
+    $("noteFeedback").textContent=res.error;
+    return;
+   }
+   noteProtectExisting=false;
+   $("noteFeedback").textContent=`กู้คืนและบันทึกโน้ต ${notes.length} รายการเรียบร้อยแล้ว`;
+   renderNoteRecoveryActions();
+  });
+  box.appendChild(btn);
+ }
+}
 
 function renderNotes(){
  const list=$("noteList");
@@ -566,6 +627,7 @@ $("saveNote").addEventListener("click",()=>{
   $("noteFeedback").textContent=`หัวข้อสูงสุด ${MAX_NOTE_TITLE_LEN} ตัวอักษร และเนื้อหาสูงสุด ${MAX_NOTE_BODY_LEN} ตัวอักษร`;
   return;
  }
+ 
  if(notes.length>=MAX_NOTES){
   $("noteFeedback").textContent=`บันทึกโน้ตได้สูงสุด ${MAX_NOTES} รายการ กรุณาลบโน้ตเก่าออกก่อน`;
   return;
@@ -601,4 +663,191 @@ $("noteList").addEventListener("click",e=>{
  $("noteFeedback").textContent="";
  renderNotes();
 });
+renderNoteRecoveryActions();
 renderNotes();
+
+function buildBackupPayload(){
+ const payload={
+  app:"LearnSpace TH",
+  version:1,
+  exportedAt:new Date().toISOString(),
+  ls_plans:plans,
+  ls_notes:notes
+ };
+ if(planProtectExisting||noteProtectExisting){
+  const rawPlans=safeReadRaw("ls_plans");
+  const rawNotes=safeReadRaw("ls_notes");
+  payload.rawBackup={
+   ls_plans:rawPlans.ok?rawPlans.raw:null,
+   ls_notes:rawNotes.ok?rawNotes.raw:null
+  };
+ }
+ return payload;
+}
+
+function validateAndParseImportJson(rawText){
+ if(typeof rawText!=="string"||!rawText.trim()){
+  return{ok:false,error:"ไฟล์ว่างเปล่าหรือไม่มีข้อมูล JSON"};
+ }
+ if(rawText.length>MAX_IMPORT_CHARS){
+  return{ok:false,error:`ไฟล์มีขนาดใหญ่เกินกำหนด (สูงสุด ${MAX_IMPORT_CHARS.toLocaleString("th-TH")} ตัวอักษร)`};
+ }
+ let parsed;
+ try{
+  parsed=JSON.parse(rawText);
+ }catch{
+  return{ok:false,error:"รูปแบบไฟล์ JSON ไม่ถูกต้อง ไม่สามารถนำเข้าได้ (ข้อมูลเดิมยังคงอยู่ครบ)"};
+ }
+ if(!parsed||typeof parsed!=="object"||Array.isArray(parsed)){
+  return{ok:false,error:"โครงสร้างไฟล์สำรองไม่ถูกต้อง (ต้องเป็น JSON Object)"};
+ }
+ const hasPlans=Object.prototype.hasOwnProperty.call(parsed,"ls_plans");
+ const hasNotes=Object.prototype.hasOwnProperty.call(parsed,"ls_notes");
+ if(!hasPlans&&!hasNotes){
+  return{ok:false,error:"ไม่พบข้อมูล ls_plans หรือ ls_notes ในไฟล์นี้"};
+ }
+ if(hasPlans&&!Array.isArray(parsed.ls_plans)){
+  return{ok:false,error:"ข้อมูล ls_plans ในไฟล์ต้องเป็น Array"};
+ }
+ if(hasNotes&&!Array.isArray(parsed.ls_notes)){
+  return{ok:false,error:"ข้อมูล ls_notes ในไฟล์ต้องเป็น Array"};
+ }
+ const nextPlans=[];
+ let skippedPlans=0,truncatedPlans=false;
+ if(hasPlans){
+  for(const item of parsed.ls_plans){
+   if(nextPlans.length>=MAX_PLANS){truncatedPlans=true;break;}
+   const res=validatePlanItem(item);
+   if(res.value!==null){
+    nextPlans.push(res.value);
+    if(res.truncated)truncatedPlans=true;
+   }else{
+    skippedPlans++;
+   }
+  }
+ }
+ const nextNotes=[];
+ let skippedNotes=0,truncatedNotes=false;
+ if(hasNotes){
+  for(const item of parsed.ls_notes){
+   if(nextNotes.length>=MAX_NOTES){truncatedNotes=true;break;}
+   const res=validateNoteItem(item);
+   if(res.value!==null){
+    nextNotes.push(res.value);
+    if(res.truncated)truncatedNotes=true;
+   }else{
+    skippedNotes++;
+   }
+  }
+ }
+ return{
+  ok:true,
+  hasPlans,
+  hasNotes,
+  plans:nextPlans,
+  notes:nextNotes,
+  skippedPlans,
+  skippedNotes,
+  truncatedPlans,
+  truncatedNotes
+ };
+}
+
+function importBackupText(rawText){
+ const check=validateAndParseImportJson(rawText);
+ if(!check.ok){
+  $("backupFeedback").textContent=check.error;
+  return false;
+ }
+ const prevPlansRes=safeReadRaw("ls_plans");
+ const prevNotesRes=safeReadRaw("ls_notes");
+ const hasExisting=(prevPlansRes.ok&&prevPlansRes.raw!==null&&prevPlansRes.raw!=="")||(prevNotesRes.ok&&prevNotesRes.raw!==null&&prevNotesRes.raw!=="")||planProtectExisting||noteProtectExisting;
+ const summaryParts=[];
+ if(check.hasPlans)summaryParts.push(`แผนการอ่าน ${check.plans.length} รายการ`);
+ if(check.hasNotes)summaryParts.push(`โน้ต ${check.notes.length} รายการ`);
+ if(check.skippedPlans||check.skippedNotes)summaryParts.push(`ข้ามรายการผิดรูปแบบ ${check.skippedPlans+check.skippedNotes} รายการ`);
+ if(check.truncatedPlans||check.truncatedNotes)summaryParts.push("มีรายการที่ถูกตัดทอนตามขีดจำกัดความยาว/จำนวน");
+ if(hasExisting){
+  const confirmed=confirm(`ยืนยันการนำเข้าข้อมูล (${summaryParts.join(", ")})?\n\nคำเตือน: การนำเข้าจะแทนที่ข้อมูลเดิมในอุปกรณ์นี้ กรุณาสำรองข้อมูลเดิมไว้ก่อนหากจำเป็น`);
+  if(!confirmed){
+   $("backupFeedback").textContent="ยกเลิกการนำเข้าข้อมูลแล้ว ข้อมูลเดิมยังคงอยู่ครบถ้วน";
+   return false;
+  }
+ }
+ if(check.hasPlans){
+  const saveP=safeSaveArray("ls_plans",check.plans);
+  if(!saveP.ok){
+   $("backupFeedback").textContent=`นำเข้าไม่สำเร็จ: ${saveP.error}`;
+   return false;
+  }
+ }
+ if(check.hasNotes){
+  const saveN=safeSaveArray("ls_notes",check.notes);
+  if(!saveN.ok){
+   if(check.hasPlans&&prevPlansRes.ok){
+    try{
+     if(prevPlansRes.raw===null)localStorage.removeItem("ls_plans");
+     else localStorage.setItem("ls_plans",prevPlansRes.raw);
+    }catch{}
+   }
+   $("backupFeedback").textContent=`นำเข้าไม่สำเร็จ: ${saveN.error}`;
+   return false;
+  }
+ }
+ if(check.hasPlans){
+  plans=check.plans;
+  planProtectExisting=false;
+  $("planFeedback").textContent="";
+  renderPlanRecoveryActions();
+  renderPlans();
+ }
+ if(check.hasNotes){
+  notes=check.notes;
+  noteProtectExisting=false;
+  $("noteFeedback").textContent="";
+  renderNoteRecoveryActions();
+  renderNotes();
+ }
+ $("backupFeedback").textContent=`นำเข้าข้อมูลสำเร็จ (${summaryParts.join(", ")})`;
+ return true;
+}
+
+$("exportDataBtn").addEventListener("click",()=>{
+ try{
+  const payload=buildBackupPayload();
+  const json=JSON.stringify(payload,null,2);
+  const blob=new Blob([json],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const dateTag=new Date().toISOString().slice(0,10);
+  const a=el("a",{href:url,download:`learnspace-th-backup-${dateTag}.json`});
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $("backupFeedback").textContent=`ส่งออกข้อมูลสำรองเรียบร้อยแล้ว (แผน ${plans.length} รายการ, โน้ต ${notes.length} รายการ)`;
+ }catch{
+  $("backupFeedback").textContent="ไม่สามารถสร้างไฟล์สำรองข้อมูลได้";
+ }
+});
+
+$("importDataBtn").addEventListener("click",()=>{
+ const input=$("importFileInput");
+ const file=input&&input.files&&input.files[0];
+ if(!file){
+  $("backupFeedback").textContent="กรุณาเลือกไฟล์สำรอง (.json) ก่อนนำเข้า";
+  return;
+ }
+ if(file.size>MAX_IMPORT_BYTES){
+  $("backupFeedback").textContent=`ไฟล์มีขนาดใหญ่เกินกำหนด (สูงสุด ${(MAX_IMPORT_BYTES/(1024*1024)).toFixed(0)} MB) จึงไม่ดำเนินการนำเข้า`;
+  return;
+ }
+ const reader=new FileReader();
+ reader.onload=()=>{
+  importBackupText(typeof reader.result==="string"?reader.result:"");
+  input.value="";
+ };
+ reader.onerror=()=>{
+  $("backupFeedback").textContent="ไม่สามารถอ่านไฟล์ที่เลือกได้ ข้อมูลเดิมยังคงอยู่ครบถ้วน";
+ };
+ reader.readAsText(file,"utf-8");
+ });
