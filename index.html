@@ -45,14 +45,24 @@
 
 <section class="panel" id="table"><h2>ตารางสูตรคูณ</h2><label for="tableNum">เลือกแม่สูตรคูณ</label><input id="tableNum" type="number" min="1" max="99" value="2"><button class="action" id="showTable">แสดงสูตรคูณ</button><div class="result" id="tableResult"></div></section>
 
-<section class="panel" id="planner"><h2>วางแผนอ่านหนังสือ</h2><label for="planInput">สิ่งที่ต้องอ่านหรือทำ</label><input id="planInput" maxlength="200" placeholder="เช่น อ่านวิทยาศาสตร์บทที่ 2"><button class="action" id="addPlan">เพิ่มรายการ</button><div class="feedback" id="planFeedback" aria-live="polite"></div><div id="planList"></div></section>
+<section class="panel" id="planner"><h2>วางแผนอ่านหนังสือ</h2><label for="planInput">สิ่งที่ต้องอ่านหรือทำ</label><input id="planInput" maxlength="200" placeholder="เช่น อ่านวิทยาศาสตร์บทที่ 2"><button class="action" id="addPlan">เพิ่มรายการ</button><div class="feedback" id="planFeedback" aria-live="polite"></div><div id="planRecoveryActions"></div><div id="planList"></div></section>
 
 <section class="panel" id="mathgame"><h2>เกมคณิตศาสตร์</h2><p id="gameQuestion">กด “โจทย์ใหม่” เพื่อเริ่มเกม</p><input id="gameAnswer" type="number" placeholder="คำตอบ"><button class="action" id="checkGame">ตรวจคำตอบ</button><button class="action secondary" id="newGame">โจทย์ใหม่</button><div class="result" id="gameResult"></div></section>
 
 <section class="panel" id="summary"><h2>ช่วยย่อข้อความ</h2><p>เครื่องมือนี้เลือกประโยคช่วงต้นของข้อความมาแสดง ไม่ใช่การสรุปด้วย AI</p><label for="longText">ข้อความต้นฉบับ</label><textarea id="longText" maxlength="50000" placeholder="วางข้อความที่ต้องการย่อ"></textarea><label for="sentenceCount">จำนวนประโยคที่ต้องการเก็บ</label><select id="sentenceCount"><option value="1">1 ประโยค</option><option value="2" selected>2 ประโยค</option><option value="3">3 ประโยค</option></select><button class="action" id="doSummary">ย่อข้อความ</button><div class="result" id="summaryResult"></div></section>
 
-<section class="panel" id="notes"><h2>คลังความรู้ส่วนตัว</h2><label for="noteTitle">หัวข้อ</label><input id="noteTitle" maxlength="120" placeholder="ชื่อหัวข้อ"><label for="noteBody">เนื้อหา</label><textarea id="noteBody" maxlength="5000" placeholder="เขียนบันทึกความรู้ของคุณ"></textarea><button class="action" id="saveNote">บันทึกโน้ต</button><div class="feedback" id="noteFeedback" aria-live="polite"></div><div id="noteList"></div></section>
+<section class="panel" id="notes"><h2>คลังความรู้ส่วนตัว</h2><label for="noteTitle">หัวข้อ</label><input id="noteTitle" maxlength="120" placeholder="ชื่อหัวข้อ"><label for="noteBody">เนื้อหา</label><textarea id="noteBody" maxlength="5000" placeholder="เขียนบันทึกความรู้ของคุณ"></textarea><button class="action" id="saveNote">บันทึกโน้ต</button><div class="feedback" id="noteFeedback" aria-live="polite"></div><div id="noteRecoveryActions"></div><div id="noteList"></div></section>
+
+<section class="intro" aria-label="สำรองและกู้คืนข้อมูล">
+<h3>สำรองและกู้คืนข้อมูล (JSON)</h3>
+<p class="feedback">ส่งออกหรือนำเข้าข้อมูลแผนการอ่านหนังสือและโน้ตภายในอุปกรณ์นี้เท่านั้น ไม่มีการส่งข้อมูลออกไปยังเซิร์ฟเวอร์</p>
+<div class="grid2">
+<div><button class="action secondary" type="button" id="exportDataBtn">ส่งออกข้อมูลสำรอง (JSON)</button></div>
+<div><label for="importFileInput">เลือกไฟล์สำรอง (.json)</label><input id="importFileInput" type="file" accept=".json,application/json"><button class="action secondary" type="button" id="importDataBtn">นำเข้า / กู้คืนข้อมูล (JSON)</button></div>
+</div>
+<div class="feedback" id="backupFeedback" aria-live="polite"></div>
+</section>
 </main>
 <footer>LearnSpace TH • สร้างขึ้นเพื่อเป็นเครื่องมือช่วยเรียนรู้</footer>
 </body>
-</html>                                                                                                                                                                                     
+</html>                                                                                                                                                                                                                                       
